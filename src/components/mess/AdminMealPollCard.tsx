@@ -48,9 +48,13 @@ export function AdminMealPollCard({
 }: AdminMealPollCardProps) {
   const router = useRouter();
   useRealtimeSync(["meal_polls", "meal_poll_responses", "tenants"]);
-  const [selectedMeal, setSelectedMeal] = useState<"lunch" | "dinner">(() => {
-    return new Date().getHours() >= 12 && dinnerSummary ? "dinner" : "lunch";
-  });
+  const [selectedMeal, setSelectedMeal] = useState<"lunch" | "dinner">("lunch");
+
+  useEffect(() => {
+    if (new Date().getHours() >= 12 && dinnerSummary) {
+      setSelectedMeal("dinner");
+    }
+  }, [dinnerSummary]);
   const [mainView, setMainView] = useState<"live" | "history">("live");
   const [activeTab, setActiveTab] = useState<"yes" | "no" | "not_answered">("yes");
   const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);

@@ -64,14 +64,12 @@ function diffDaysYmd(targetYmd: string, baseYmd: string): number {
   return Math.round((utcA - utcB) / 86400000);
 }
 
+const MONTH_SHORT_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 function formatReadableDate(ymd: string): string {
   const p = parseYmd(ymd);
-  return new Date(Date.UTC(p.year, p.month - 1, p.day)).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const mName = MONTH_SHORT_NAMES[p.month - 1] || "Jan";
+  return `${String(p.day).padStart(2, "0")} ${mName} ${p.year}`;
 }
 
 /**

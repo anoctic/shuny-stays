@@ -21,6 +21,7 @@ import {
  PlatformBillingSettings,
  PgSubscriptionRequest,
 } from "@/lib/data/billing-settings";
+import { formatDeterministicDate } from "@/lib/utils/date-format";
 import {
  savePlatformBillingSettingsAction,
  reviewPgRenewalRequestAction,
@@ -201,12 +202,7 @@ export function PlatformBillingCard({
  </div>
  <p className="text-[10.5px] text-slate-500 mt-0.5">
  Submitted by: <span className="font-bold text-slate-700">{req.submitted_by_name}</span> ({req.submitted_by_role}) •{" "}
- {new Date(req.created_at).toLocaleDateString("en-IN", {
- day: "2-digit",
- month: "short",
- hour: "2-digit",
- minute: "2-digit",
- })}
+ {formatDeterministicDate(req.created_at)}
  </p>
  </div>
 

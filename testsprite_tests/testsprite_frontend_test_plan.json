@@ -1,0 +1,976 @@
+[
+  {
+    "id": "TC001",
+    "title": "Sign in and reach the correct dashboard",
+    "description": "This verifies that a user can sign in with valid credentials and is routed to the correct role-based landing experience.",
+    "category": "Multi-Role Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the role-based dashboard is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user can access the authenticated experience"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Verify a valid resident ID shows live identity and stay details",
+    "description": "This test verifies that a valid resident QR ID opens a verification view with the resident’s identity, room or bed assignment, and stay validity information.",
+    "category": "Dynamic Digital ID & QR Verification",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the resident ID verification page"
+      },
+      {
+        "type": "action",
+        "description": "Fill a valid resident ID into the verification field"
+      },
+      {
+        "type": "action",
+        "description": "Submit the verification request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the resident identity is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the room or bed assignment and stay validity are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Route each role to its correct experience",
+    "description": "This verifies that signed-in users land on the correct experience for their role and see the expected permissions for that context.",
+    "category": "Multi-Role Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the landing page matches the user's role"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify role-appropriate actions are available"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Allocate a bed to a resident",
+    "description": "This verifies that an owner or staff member can assign a resident to a bed and see the occupancy update afterward.",
+    "category": "Real-Time PG Rooms & Bed Matrix",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the bed matrix view"
+      },
+      {
+        "type": "action",
+        "description": "Allocate an available bed to a resident"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the occupancy state is updated"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the vacancy counter changes"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Create a resident profile with required onboarding details",
+    "description": "This test verifies that an owner can create a complete resident record with onboarding details and then view the saved profile.",
+    "category": "Tenant Onboarding & Profiles",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the resident onboarding page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the resident profile details with valid values"
+      },
+      {
+        "type": "action",
+        "description": "Add the required KYC and emergency contact details"
+      },
+      {
+        "type": "action",
+        "description": "Save the resident profile"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the resident profile is created and the complete onboarding profile is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "View the bed matrix and occupancy status",
+    "description": "This verifies that an owner or staff member can open the bed matrix and see current room and bed availability.",
+    "category": "Real-Time PG Rooms & Bed Matrix",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the bed matrix view"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify floor-wise room and bed availability is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify vacancy information is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Cast a meal poll vote for lunch or dinner",
+    "description": "This test verifies that a resident can submit a meal poll vote and see it saved successfully.",
+    "category": "Resident Meal Polling",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the resident role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the meal poll page"
+      },
+      {
+        "type": "action",
+        "description": "Select a meal choice"
+      },
+      {
+        "type": "action",
+        "description": "Submit the meal vote"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the vote is saved successfully"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Submit a new outing request successfully",
+    "description": "This test verifies that a resident can create an outing request and see it recorded with a pending status.",
+    "category": "Outing Gate Passes & Approvals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the outing gate pass page"
+      },
+      {
+        "type": "action",
+        "description": "Fill a valid outing date range into the outing date fields"
+      },
+      {
+        "type": "action",
+        "description": "Select a valid outing category"
+      },
+      {
+        "type": "action",
+        "description": "Submit the outing request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new gate pass appears with a pending status"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a successful submission confirmation is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Show occupancy updates after a bed allocation",
+    "description": "This verifies that bed matrix changes are reflected in the UI after an allocation is completed.",
+    "category": "Real-Time PG Rooms & Bed Matrix",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the bed matrix view"
+      },
+      {
+        "type": "action",
+        "description": "Complete a bed allocation"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated bed assignment is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the room occupancy reflects the change"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "View current rent ledger details for a resident",
+    "description": "This test verifies that an owner can open a resident's rent ledger and see the current dues, deposit status, and billing cycle dates.",
+    "category": "Dynamic Rent Ledger & WhatsApp Reminders",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the rent ledger page"
+      },
+      {
+        "type": "action",
+        "description": "Open a resident's ledger"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the current dues and deposit status are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the billing cycle dates are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Approve an outing request and sync the resident status",
+    "description": "This test verifies that an owner or staff member can approve an existing outing request and the approved status is reflected in the resident record.",
+    "category": "Outing Gate Passes & Approvals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the outing approvals page"
+      },
+      {
+        "type": "action",
+        "description": "Open a pending outing request"
+      },
+      {
+        "type": "action",
+        "description": "Approve the request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the request shows an approved status"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the resident profile reflects the approved outing status"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Reject invalid sign in attempts",
+    "description": "This verifies that invalid credentials are rejected and the user remains unable to access the authenticated area.",
+    "category": "Multi-Role Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with invalid-user@example.com"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with invalid-password"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a login failure message is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated dashboard is not displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Reject an outing request and sync the resident status",
+    "description": "This test verifies that an owner or staff member can reject an outing request and the rejected status is reflected in the resident record.",
+    "category": "Outing Gate Passes & Approvals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the outing approvals page"
+      },
+      {
+        "type": "action",
+        "description": "Open a pending outing request"
+      },
+      {
+        "type": "action",
+        "description": "Reject the request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the request shows a rejected status"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the resident profile reflects the rejected outing status"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Generate a WhatsApp reminder from a resident ledger",
+    "description": "This test verifies that an owner can generate a personalized reminder message from an existing rent ledger.",
+    "category": "Dynamic Rent Ledger & WhatsApp Reminders",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the rent ledger page"
+      },
+      {
+        "type": "action",
+        "description": "Open a resident's ledger"
+      },
+      {
+        "type": "action",
+        "description": "Generate the reminder message"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a personalized WhatsApp reminder message is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Set up a new PG brand context",
+    "description": "This verifies that a super admin can create a new PG brand context and see the impersonation or setup state update.",
+    "category": "Super Admin Central Ops",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the super admin setup area"
+      },
+      {
+        "type": "action",
+        "description": "Create a new PG brand context"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new property setup state is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an impersonation context is available"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "Update live meal headcount after a vote is submitted",
+    "description": "This test verifies that an owner can view the live meal counts and analytics after a resident vote is recorded.",
+    "category": "Resident Meal Polling",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the meal polling analytics page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated live headcount is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the meal analytics are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Open the super admin overview",
+    "description": "This verifies that a super admin can access the centralized platform overview and review system status information.",
+    "category": "Super Admin Central Ops",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the super admin overview"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify platform metrics are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify health status information is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC018",
+    "title": "Reject resident profile submission with missing required details",
+    "description": "This test verifies that the resident onboarding form blocks submission when required fields are missing and shows field-level validation.",
+    "category": "Tenant Onboarding & Profiles",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the resident onboarding page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in only a partial resident profile"
+      },
+      {
+        "type": "action",
+        "description": "Save the resident profile"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify field-level validation errors are shown and the resident record is not created"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC019",
+    "title": "Block expired or invalid resident IDs from confirming identity",
+    "description": "This test verifies that an expired or invalid resident ID is rejected and the verification view shows an invalid or expired status without confirming access.",
+    "category": "Dynamic Digital ID & QR Verification",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the resident ID verification page"
+      },
+      {
+        "type": "action",
+        "description": "Fill an invalid resident ID into the verification field"
+      },
+      {
+        "type": "action",
+        "description": "Submit the verification request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an invalid or expired verification status is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify identity confirmation is not shown"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC020",
+    "title": "Prevent non-super admins from centralized operations",
+    "description": "This verifies that users without the super admin role cannot access centralized admin operations or database views.",
+    "category": "Super Admin Central Ops",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the super admin overview"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify access is denied to centralized operations"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify database views are not displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC021",
+    "title": "View a resident's saved profile and payment status",
+    "description": "This test verifies that an owner can open an existing resident record and review onboarding and payment status details.",
+    "category": "Tenant Onboarding & Profiles",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the resident profiles page"
+      },
+      {
+        "type": "action",
+        "description": "Open a resident profile"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the resident profile details are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the rent and deposit payment status is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC022",
+    "title": "Block access with missing tenant context",
+    "description": "This verifies that a signed-in user without tenant context cannot reach tenant-scoped areas and sees an authorization error.",
+    "category": "Multi-Role Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a tenant-scoping or authorization error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify tenant-scoped content is not displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC023",
+    "title": "Show no bed updates without tenant context",
+    "description": "This verifies that bed matrix access is blocked when tenant context is missing and no bed allocation can be performed.",
+    "category": "Real-Time PG Rooms & Bed Matrix",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email or phone field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the bed matrix view"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a tenant-scoping or authorization error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify bed allocation controls are not displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC024",
+    "title": "Block meal votes after the poll closes",
+    "description": "This test verifies that the meal poll rejects submissions after cutoff and shows a closed poll state.",
+    "category": "Resident Meal Polling",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the resident role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the meal poll page after cutoff"
+      },
+      {
+        "type": "action",
+        "description": "Select a meal choice"
+      },
+      {
+        "type": "action",
+        "description": "Submit the meal vote"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the vote is rejected and the poll closed status is shown"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC025",
+    "title": "Require outing details before submitting a gate pass",
+    "description": "This test verifies that missing outing dates or category values prevent a gate pass from being created and surface validation feedback.",
+    "category": "Outing Gate Passes & Approvals",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the login page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the outing gate pass page"
+      },
+      {
+        "type": "action",
+        "description": "Leave the outing date fields empty"
+      },
+      {
+        "type": "action",
+        "description": "Leave the outing category unselected"
+      },
+      {
+        "type": "action",
+        "description": "Submit the outing request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify validation feedback is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify no gate pass is created"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC026",
+    "title": "Show a missing record state when rent ledger context is unavailable",
+    "description": "This test verifies that the rent ledger page shows a missing record message when the required tenant or ledger context is not available.",
+    "category": "Dynamic Rent Ledger & WhatsApp Reminders",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials for the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the rent ledger page without selecting a resident"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a missing record message is displayed"
+      }
+    ],
+    "priority": "Low"
+  }
+]
