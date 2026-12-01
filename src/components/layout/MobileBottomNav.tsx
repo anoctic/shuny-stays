@@ -19,10 +19,12 @@ import {
   Megaphone,
   CreditCard,
   Utensils,
+  Camera,
   LucideIcon,
 } from "lucide-react";
 import { UserRole } from "@/types/schema.types";
 import { cn } from "@/lib/utils";
+import { QuickGateScannerModal } from "@/components/quick-gate/QuickGateScannerModal";
 
 interface NavTab {
   id: string;
@@ -38,6 +40,8 @@ interface MobileBottomNavProps {
   openComplaintsCount?: number;
   pendingDuesCount?: number;
   pendingPassesCount?: number;
+  quickGateEnabled?: boolean;
+  isCurrentlyOut?: boolean;
 }
 
 function MobileBottomNavInner({
@@ -45,6 +49,8 @@ function MobileBottomNavInner({
   openComplaintsCount = 0,
   pendingDuesCount = 0,
   pendingPassesCount = 1,
+  quickGateEnabled = false,
+  isCurrentlyOut = false,
 }: MobileBottomNavProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -52,6 +58,7 @@ function MobileBottomNavInner({
   const [activeTabOverride, setActiveTabOverride] = useState<string | null>(null);
   const [pendingTabId, setPendingTabId] = useState<string | null>(null);
   const [isNavigating, setIsNavigating] = useState(false);
+  const [isGateScannerOpen, setIsGateScannerOpen] = useState(false);
 
   // Sync overrides and pending navigation with route changes
   useEffect(() => {
@@ -292,6 +299,8 @@ function MobileBottomNavInner({
       ? superAdminTabs
       : tenantTabs;
 
+  const showCenterTenantCamera = role === "tenant" && quickGateEnabled;
+
   return (
     <>
       {/* Top Instant Micro-Progress Bar for Navigation Feedback */}
@@ -313,10 +322,58 @@ function MobileBottomNavInner({
           <div
             className={cn(
               "grid items-center h-12 w-full gap-1",
-              tabs.length === 5 ? "grid-cols-5" : "grid-cols-4"
+              tabs.length === 5 || showCenterTenantCamera ? "grid-cols-5" : "grid-cols-4"
             )}
           >
-            {tabs.map((tab) => {
+            {(showCenterTenantCamera
+              ? [
+                  tenantTabs[0],
+                  tenantTabs[1],
+                  {
+                    id: "__center_gate_scan__",
+                    label: isCurrentlyOut ? "Mark IN" : "Gate Scan",
+                    href: "#gate-scan",
+                    icon: Camera,
+                    isActive: isGateScannerOpen,
+                  } as NavTab,
+                  tenantTabs[2],
+                  tenantTabs[3],
+                ]
+              : tabs
+            ).map((tab) => {
+              if (tab.id === "__center_gate_scan__") {
+                return (
+                  <div key={tab.id} className="relative flex flex-col items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setIsGateScannerOpen(true)}
+                      aria-label="Open App Gate Camera Scanner"
+                      className={cn(
+                        "-mt-6 w-14 h-14 rounded-full flex flex-col items-center justify-center text-white shadow-xl ring-4 ring-white active:scale-95 transition-all cursor-pointer",
+                        isCurrentlyOut
+                          ? "bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 shadow-amber-500/40"
+                          : "bg-gradient-to-tr from-indigo-600 via-violet-600 to-purple-600 shadow-indigo-600/40"
+                      )}
+                    >
+                      <Camera className="w-6 h-6 stroke-[2.3]" />
+                      {isCurrentlyOut && (
+                        <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full text-[8px] font-black bg-rose-600 text-white ring-2 ring-white animate-pulse">
+                          OUT
+                        </span>
+                      )}
+                    </button>
+                    <span
+                      className={cn(
+                        "text-[9px] font-black tracking-tight leading-none mt-0.5",
+                        isCurrentlyOut ? "text-amber-700" : "text-indigo-700"
+                      )}
+                    >
+                      {isCurrentlyOut ? "Mark IN" : "Scan"}
+                    </span>
+                  </div>
+                );
+              }
+
               const Icon = tab.icon;
               const isSelected = pendingTabId ? pendingTabId === tab.id : tab.isActive;
               return (
@@ -375,6 +432,14 @@ function MobileBottomNavInner({
           </div>
         </div>
       </nav>
+
+      {showCenterTenantCamera && (
+        <QuickGateScannerModal
+          isOpen={isGateScannerOpen}
+          onClose={() => setIsGateScannerOpen(false)}
+          viewerRole="tenant"
+        />
+      )}
     </>
   );
 }

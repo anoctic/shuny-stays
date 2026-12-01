@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUserSession } from "@/lib/auth/session";
 import { getActiveBroadcastsForRole } from "@/lib/data/broadcasts";
+import { getTenantQuickGateContext, getPgQuickGateConfig } from "@/lib/data/quick-gate";
 import { MobileTopHeader } from "@/components/layout/MobileTopHeader";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { DesktopSidebar } from "@/components/layout/DesktopSidebar";
@@ -24,7 +25,14 @@ export default async function TenantLayout({
  redirect("/login");
  }
 
- const broadcasts = await getActiveBroadcastsForRole("tenant");
+ const [broadcasts, quickGateCtx, fallbackPgCfg] = await Promise.all([
+ getActiveBroadcastsForRole("tenant"),
+ getTenantQuickGateContext(session.id, session.phone),
+ session.pg_id ? getPgQuickGateConfig(session.pg_id) : Promise.resolve(null),
+ ]);
+
+ const quickGateEnabled = (quickGateCtx?.pgConfig || fallbackPgCfg)?.enabled === true;
+ const isCurrentlyOut = Boolean(quickGateCtx?.activeOutLog);
 
  // If super_admin or owner/admin, redirect to respective portals
  if (session.role === "super_admin") {
@@ -46,6 +54,8 @@ export default async function TenantLayout({
  "meal_polls",
  "meal_poll_responses",
  "gate_passes",
+ "quick_gate_logs",
+ "pgs",
  "platform_broadcasts",
  ]}
  />
@@ -77,7 +87,12 @@ export default async function TenantLayout({
  >
  {children}
  </DesktopLayoutShell>
- <MobileBottomNav role="tenant" pendingDuesCount={1} />
+ <MobileBottomNav
+ role="tenant"
+ pendingDuesCount={1}
+ quickGateEnabled={quickGateEnabled}
+ isCurrentlyOut={isCurrentlyOut}
+ />
  </div>
  );
 }

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { getCurrentUserSession } from "@/lib/auth/session";
 import { getPassesForManagement } from "@/lib/data/gate-passes";
 import { getAllBroadcasts } from "@/lib/data/broadcasts";
+import { getPgQuickGateRegister } from "@/lib/data/quick-gate";
 import { GatePassCard } from "@/components/passes/GatePassCard";
 import { BroadcastCreatorModal } from "@/components/broadcasts/BroadcastCreatorModal";
 import { PassTemplateModal } from "@/components/passes/PassTemplateModal";
+import { OwnerQuickGateBoard } from "@/components/quick-gate/OwnerQuickGateBoard";
 import { RealtimeSyncSubscriber } from "@/components/common/RealtimeSyncSubscriber";
 
 export const runtime = "edge";
@@ -14,14 +16,15 @@ export const revalidate = 0;
 
 export default async function DashboardPassesPage() {
   const session = await getCurrentUserSession();
-  const [passes, broadcasts] = await Promise.all([
+  const [passes, broadcasts, quickGate] = await Promise.all([
     getPassesForManagement({ pgId: session.pg_id || undefined }),
     getAllBroadcasts(),
+    session.pg_id ? getPgQuickGateRegister(session.pg_id) : Promise.resolve({ config: null, activeOut: [], todayLogs: [] }),
   ]);
 
   return (
     <div className="space-y-4">
-      <RealtimeSyncSubscriber tables={["gate_passes", "tenants", "platform_broadcasts"]} />
+      <RealtimeSyncSubscriber tables={["gate_passes", "quick_gate_logs", "tenants", "platform_broadcasts", "pgs"]} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Link
@@ -45,6 +48,14 @@ export default async function DashboardPassesPage() {
           <PassTemplateModal pgId={session.pg_id} />
         </div>
       </div>
+
+      {/* LIVE QUICK GATE REGISTER (SHORT OUTING IN/OUT + KIOSK + ID SCAN) */}
+      <OwnerQuickGateBoard
+        config={quickGate.config}
+        activeOut={quickGate.activeOut}
+        todayLogs={quickGate.todayLogs}
+        viewerRole={session.role}
+      />
 
       <div className="space-y-3 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3.5">
         {passes.map((pass) => (

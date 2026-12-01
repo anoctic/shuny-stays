@@ -27,6 +27,13 @@ export interface PgDetailItem {
  owner_initial_password?: string | null;
   meal_poll_enabled?: boolean;
   gate_pass_enabled?: boolean;
+  quick_gate_enabled?: boolean;
+  quick_gate_curfew_time?: string | null;
+  quick_gate_mode?: "hybrid" | "kiosk_only" | "poster_selfie" | "warden_scan";
+  quick_gate_lat?: number | null;
+  quick_gate_lng?: number | null;
+  quick_gate_radius_m?: number;
+  quick_gate_require_photo?: boolean;
   welcome_message_template?: string | null;
   custom_message_template?: string | null;
 }
@@ -58,6 +65,13 @@ export const getAllPgs = cache(async (): Promise<PgDetailItem[]> => {
  upi_id,
  meal_poll_enabled,
  gate_pass_enabled,
+ quick_gate_enabled,
+ quick_gate_curfew_time,
+ quick_gate_mode,
+ quick_gate_lat,
+ quick_gate_lng,
+ quick_gate_radius_m,
+ quick_gate_require_photo,
  welcome_message_template,
  custom_message_template,
  created_at
@@ -177,6 +191,13 @@ export const getAllPgs = cache(async (): Promise<PgDetailItem[]> => {
  upi_id: d.upi_id || null,
  meal_poll_enabled: d.meal_poll_enabled !== false,
         gate_pass_enabled: d.gate_pass_enabled !== false,
+        quick_gate_enabled: d.quick_gate_enabled === true,
+        quick_gate_curfew_time: d.quick_gate_curfew_time || null,
+        quick_gate_mode: (d.quick_gate_mode || "hybrid") as any,
+        quick_gate_lat: d.quick_gate_lat ?? null,
+        quick_gate_lng: d.quick_gate_lng ?? null,
+        quick_gate_radius_m: Number(d.quick_gate_radius_m) || 100,
+        quick_gate_require_photo: d.quick_gate_require_photo !== false,
  welcome_message_template: d.welcome_message_template || null,
  custom_message_template: d.custom_message_template || null,
  };
@@ -227,6 +248,13 @@ export const getPgById = cache(async (id: string): Promise<PgDetailItem | null> 
  upi_id,
  meal_poll_enabled,
  gate_pass_enabled,
+ quick_gate_enabled,
+ quick_gate_curfew_time,
+ quick_gate_mode,
+ quick_gate_lat,
+ quick_gate_lng,
+ quick_gate_radius_m,
+ quick_gate_require_photo,
  welcome_message_template,
  custom_message_template,
  created_at
@@ -277,6 +305,13 @@ export const getPgById = cache(async (id: string): Promise<PgDetailItem | null> 
  upi_id: d.upi_id || null,
  meal_poll_enabled: d.meal_poll_enabled !== false,
  gate_pass_enabled: d.gate_pass_enabled !== false,
+ quick_gate_enabled: d.quick_gate_enabled === true,
+ quick_gate_curfew_time: d.quick_gate_curfew_time || null,
+ quick_gate_mode: (d.quick_gate_mode || "hybrid") as any,
+ quick_gate_lat: d.quick_gate_lat ?? null,
+ quick_gate_lng: d.quick_gate_lng ?? null,
+ quick_gate_radius_m: Number(d.quick_gate_radius_m) || 100,
+ quick_gate_require_photo: d.quick_gate_require_photo !== false,
  welcome_message_template: d.welcome_message_template || null,
  custom_message_template: d.custom_message_template || null,
  };

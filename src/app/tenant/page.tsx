@@ -11,6 +11,7 @@ import {
  getTenantLiveProfile,
 } from "@/lib/data/rooms";
 import { getTenantMealPollStatus } from "@/lib/data/meal-polls";
+import { getTenantQuickGateContext } from "@/lib/data/quick-gate";
 import { TenantHomeExplorer } from "@/components/tenant/TenantHomeExplorer";
 
 export const runtime = "edge";
@@ -53,9 +54,10 @@ export default async function TenantDashboardPage() {
  contact_phone: "+91 98222 33441",
  };
 
- const [lunchPollStatus, dinnerPollStatus] = await Promise.all([
+ const [lunchPollStatus, dinnerPollStatus, quickGateCtx] = await Promise.all([
  getTenantMealPollStatus(pg.id, lookupId, "lunch"),
  getTenantMealPollStatus(pg.id, lookupId, "dinner"),
+ getTenantQuickGateContext(lookupId, session.phone),
  ]);
 
  const expectedDep = dbDeposit?.expectedAmount ?? liveProfile?.depositAmount ?? 0;
@@ -169,6 +171,9 @@ export default async function TenantDashboardPage() {
  broadcasts={broadcasts}
  mealPollStatus={lunchPollStatus}
  dinnerPollStatus={dinnerPollStatus}
+ quickGateEnabled={Boolean((pg as any).quick_gate_enabled)}
+ activeQuickOut={quickGateCtx?.activeOutLog || null}
+ todayQuickHistory={quickGateCtx?.todayHistory || []}
  />
  );
 }

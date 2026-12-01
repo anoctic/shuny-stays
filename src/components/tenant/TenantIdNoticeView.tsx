@@ -28,6 +28,8 @@ import { GatePassCard } from "@/components/passes/GatePassCard";
 import { RequestPassModal } from "@/components/passes/RequestPassModal";
 import { AccountSecurityCard } from "@/components/settings/AccountSecurityCard";
 import { submitVacateNoticeAction, updateTenantProfilePhotoAction } from "@/app/actions/rooms-and-ops";
+import { LiveRotatingResidentGateQr } from "@/components/quick-gate/LiveRotatingResidentGateQr";
+import { QuickGateScannerModal } from "@/components/quick-gate/QuickGateScannerModal";
 
 interface TenantIdNoticeViewProps {
   session: {
@@ -58,6 +60,7 @@ interface TenantIdNoticeViewProps {
   emergencyPhone: string;
   passes: GatePassItem[];
   gatePassEnabled?: boolean;
+  quickGateEnabled?: boolean;
 }
 
 export function TenantIdNoticeView({
@@ -79,9 +82,10 @@ export function TenantIdNoticeView({
   emergencyPhone,
   passes,
   gatePassEnabled = true,
+  quickGateEnabled = false,
 }: TenantIdNoticeViewProps) {
   const router = useRouter();
-  useRealtimeSync(["gate_passes", "tenants", "security_deposits", "rent_payments"]);
+  useRealtimeSync(["gate_passes", "quick_gate_logs", "tenants", "security_deposits", "rent_payments", "pgs"]);
   const cycleStatus = computeTenantCycleStatus({
     checkInDate: joinDate,
     rentPaid,
@@ -453,16 +457,20 @@ export function TenantIdNoticeView({
               </div>
             </div>
 
-            {/* High-res Scannable QR Code */}
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/90 inline-block shadow-inner">
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(
-                  verifyUrl
-                )}&color=0F172A`}
-                alt="Resident Verification QR Code"
-                className="w-48 h-48 mx-auto rounded-lg"
-              />
-            </div>
+            {/* High-res Scannable QR Code (Live Rotating App-Only Gate QR when Quick Gate is Enabled) */}
+            {quickGateEnabled ? (
+              <LiveRotatingResidentGateQr tenantId={tenantRecordId || session.id} />
+            ) : (
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/90 inline-block shadow-inner">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(
+                    verifyUrl
+                  )}&color=0F172A`}
+                  alt="Resident Verification QR Code"
+                  className="w-48 h-48 mx-auto rounded-lg"
+                />
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="space-y-2 pt-1">

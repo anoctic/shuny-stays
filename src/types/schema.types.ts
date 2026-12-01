@@ -45,6 +45,14 @@ export interface Pg {
  city?: string | null;
  upi_id: string | null;
  meal_poll_enabled?: boolean;
+ gate_pass_enabled?: boolean;
+ quick_gate_enabled?: boolean;
+ quick_gate_curfew_time?: string | null;
+ quick_gate_mode?: QuickGateMode;
+ quick_gate_lat?: number | null;
+ quick_gate_lng?: number | null;
+ quick_gate_radius_m?: number;
+ quick_gate_require_photo?: boolean;
  created_at: string;
  updated_at: string;
 }
@@ -362,5 +370,59 @@ export interface BedAttendanceItem {
  pass_status?: GatePassApprovalStatus | null;
  updated_at?: string;
 }
+
+export type QuickGateMode = 'hybrid' | 'kiosk_only' | 'poster_selfie' | 'warden_scan';
+export type QuickGateMethod = 'kiosk_qr' | 'poster_qr' | 'warden_id_scan' | 'manual_owner';
+
+export interface QuickGatePgConfig {
+ pgId: string;
+ pgName: string;
+ enabled: boolean;
+ curfewTime: string | null;
+ mode: QuickGateMode;
+ gateLat: number | null;
+ gateLng: number | null;
+ radiusMeters: number;
+ requirePhoto: boolean;
+}
+
+export interface QuickGateLog {
+ id: string;
+ pg_id: string;
+ building_id?: string | null;
+ tenant_id: string;
+ tenant_name?: string;
+ tenant_phone?: string | null;
+ tenant_photo_url?: string | null;
+ room_number?: string;
+ bed_name?: string;
+ building_name?: string;
+ reason_category: string;
+ reason_note?: string | null;
+ expected_duration_mins: number;
+ expected_return_at?: string | null;
+ out_at: string;
+ out_method: QuickGateMethod;
+ out_marked_by?: string | null;
+ out_marked_by_role?: string | null;
+ out_photo_url?: string | null;
+ out_lat?: number | null;
+ out_lng?: number | null;
+ out_distance_m?: number | null;
+ in_at?: string | null;
+ in_method?: QuickGateMethod | null;
+ in_marked_by?: string | null;
+ in_marked_by_role?: string | null;
+ in_photo_url?: string | null;
+ in_lat?: number | null;
+ in_lng?: number | null;
+ in_distance_m?: number | null;
+ status: 'out' | 'returned';
+ is_overdue?: boolean;
+ overdue_reason?: string | null;
+ created_at: string;
+ updated_at: string;
+}
+
 
 

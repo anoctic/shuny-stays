@@ -98,6 +98,8 @@ export default async function TenantPassesPage() {
  depositPaidAmount={paidDeposit}
  emergencyPhone={(pg as any).contact_phone || "Property Office"}
  passes={passes}
+ gatePassEnabled={(pg as any).gate_pass_enabled !== false}
+ quickGateEnabled={(pg as any).quick_gate_enabled === true}
  />
  );
 }

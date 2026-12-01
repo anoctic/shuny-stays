@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { computeTenantCycleStatus } from "@/lib/utils/billing-cycle";
+import { formatDeterministicIstTime } from "@/lib/utils/date-format";
 import {
  Sparkles,
  IdCard,
@@ -27,7 +28,9 @@ import {
  Camera,
  Upload,
 } from "lucide-react";
-import { GatePassItem, PlatformBroadcast } from "@/types/schema.types";
+import { GatePassItem, PlatformBroadcast, QuickGateLog } from "@/types/schema.types";
+import { QuickGateScannerModal } from "@/components/quick-gate/QuickGateScannerModal";
+import { LiveRotatingResidentGateQr } from "@/components/quick-gate/LiveRotatingResidentGateQr";
 import { ActiveBroadcastBanner } from "@/components/broadcasts/ActiveBroadcastBanner";
 import { RequestPassModal } from "@/components/passes/RequestPassModal";
 import { RentReceiptModal } from "@/components/tenant/RentReceiptModal";
@@ -102,14 +105,17 @@ interface TenantHomeExplorerProps {
  canVote: boolean;
  statusMessage: string;
  } | null;
- dinnerPollStatus?: {
- poll: MealPoll | null;
- isCutoffPassed: boolean;
- scheduleStatus?: "upcoming" | "open" | "closed";
- tenantVote: "yes" | "no" | null;
- canVote: boolean;
- statusMessage: string;
- } | null;
+  dinnerPollStatus?: {
+    poll: MealPoll | null;
+    isCutoffPassed: boolean;
+    scheduleStatus?: "upcoming" | "open" | "closed";
+    tenantVote: "yes" | "no" | null;
+    canVote: boolean;
+    statusMessage: string;
+  } | null;
+  quickGateEnabled?: boolean;
+  activeQuickOut?: QuickGateLog | null;
+  todayQuickHistory?: QuickGateLog[];
 }
 
 export function TenantHomeExplorer({
@@ -141,13 +147,19 @@ export function TenantHomeExplorer({
  broadcasts = [],
  mealPollStatus,
  dinnerPollStatus = null,
+ quickGateEnabled = false,
+ activeQuickOut = null,
+ todayQuickHistory = [],
 }: TenantHomeExplorerProps) {
+  const [isQuickGateScannerOpen, setIsQuickGateScannerOpen] = useState(false);
  const router = useRouter();
  useRealtimeSync([
  "tenants",
  "rent_payments",
  "security_deposits",
  "gate_passes",
+ "quick_gate_logs",
+ "pgs",
  "meal_polls",
  "meal_poll_responses",
  "complaints",
@@ -566,6 +578,68 @@ export function TenantHomeExplorer({
  </div>
  </div>
  </div>
+
+ {/* 2.5 QUICK GATE REGISTER (SHORT IN/OUT) STATUS & APP SCANNER */}
+ {quickGateEnabled && (
+ <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+ <div className="flex items-center justify-between gap-2">
+ <div className="min-w-0">
+ <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+ Short Outing • Quick Gate Register
+ </div>
+ <div className="text-xs font-black text-slate-900 mt-0.5 flex items-center gap-1.5">
+ <span
+ className={`w-2 h-2 rounded-full ${
+ activeQuickOut ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
+ }`}
+ />
+ <span>
+ {activeQuickOut
+ ? `Currently OUTSIDE (${activeQuickOut.reason_category})`
+ : "Currently Inside PG"}
+ </span>
+ </div>
+ </div>
+ <button
+ type="button"
+ onClick={() => setIsQuickGateScannerOpen(true)}
+ className={`px-3 py-2 rounded-xl text-[11px] font-black text-white flex items-center gap-1.5 shadow-xs active:scale-95 transition shrink-0 ${
+ activeQuickOut
+ ? "bg-amber-600 hover:bg-amber-700"
+ : "bg-indigo-600 hover:bg-indigo-700"
+ }`}
+ >
+ <Camera className="w-3.5 h-3.5" />
+ <span>{activeQuickOut ? "Scan to Mark IN" : "Scan Gate QR"}</span>
+ </button>
+ </div>
+
+ {todayQuickHistory.length > 0 && (
+ <div className="pt-2 border-t border-slate-100 space-y-1">
+ <div className="text-[10px] font-bold text-slate-400 uppercase">
+ Today&apos;s Outings ({todayQuickHistory.length})
+ </div>
+ {todayQuickHistory.slice(0, 3).map((item) => (
+ <div
+ key={item.id}
+ className="flex items-center justify-between text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg"
+ >
+ <span className="font-bold text-slate-700 capitalize truncate">
+ {item.reason_category}
+ </span>
+ <span className="text-slate-500 text-[10px] shrink-0">
+ {formatDeterministicIstTime(item.out_at)}
+ {" → "}
+ {item.in_at
+ ? formatDeterministicIstTime(item.in_at)
+ : "Outside"}
+ </span>
+ </div>
+ ))}
+ </div>
+ )}
+ </div>
+ )}
 
  {/* 3. Live Today's Attendance Status Card */}
  <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2.5 shadow-sm">
@@ -1257,6 +1331,9 @@ export function TenantHomeExplorer({
  </div>
  </div>
 
+ {quickGateEnabled ? (
+ <LiveRotatingResidentGateQr tenantId={activeTenantId} />
+ ) : (
  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/90 inline-block shadow-inner">
  <img
  src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(
@@ -1266,6 +1343,7 @@ export function TenantHomeExplorer({
  className="w-48 h-48 mx-auto rounded-lg"
  />
  </div>
+ )}
 
  <div className="space-y-2 pt-1">
  <button
@@ -1387,6 +1465,15 @@ export function TenantHomeExplorer({
  <span>Powered by <strong className="text-slate-900 font-extrabold">Shuny Stays Software</strong></span>
  </div>
  </footer>
+
+ {quickGateEnabled && (
+ <QuickGateScannerModal
+ isOpen={isQuickGateScannerOpen}
+ onClose={() => setIsQuickGateScannerOpen(false)}
+ viewerRole="tenant"
+ onSuccess={(msg) => showToast(msg)}
+ />
+ )}
  </div>
  );
 }

@@ -33,7 +33,8 @@ import {
  Crown,
  Utensils,
  Power,
-  Ticket,
+ Ticket,
+ QrCode,
 } from "lucide-react";
 import { PgDetailItem } from "@/lib/data/pgs";
 import {
@@ -43,6 +44,7 @@ import {
 import { updatePgPlanDetailsAction } from "@/app/actions/billing";
 import { togglePgMealPollFacilityAction } from "@/app/actions/meal-polls";
 import { togglePgGatePassFacilityAction } from "@/app/actions/passes-and-broadcasts";
+import { togglePgQuickGateFacilityAction } from "@/app/actions/quick-gate";
 
 interface PgDetailsModalProps {
  pg: PgDetailItem;
@@ -101,6 +103,13 @@ export function PgDetailsModal({
   const [isTogglingGatePass, setIsTogglingGatePass] = useState(false);
   const [gatePassToast, setGatePassToast] = useState<string | null>(null);
 
+  // Quick Gate Register (Short In/Out Scanner & Kiosk) Master Switch state
+  const [quickGateEnabled, setQuickGateEnabled] = useState<boolean>(
+    pg.quick_gate_enabled === true
+  );
+  const [isTogglingQuickGate, setIsTogglingQuickGate] = useState(false);
+  const [quickGateToast, setQuickGateToast] = useState<string | null>(null);
+
  if (!isOpen) return null;
 
  const handleToggleMealFacility = async () => {
@@ -148,6 +157,30 @@ export function PgDetailsModal({
     } finally {
       setIsTogglingGatePass(false);
       setTimeout(() => setGatePassToast(null), 3500);
+    }
+  };
+
+  const handleToggleQuickGateFacility = async () => {
+    setIsTogglingQuickGate(true);
+    const nextState = !quickGateEnabled;
+    try {
+      const res = await togglePgQuickGateFacilityAction(pg.id, nextState);
+      if (res?.error) {
+        setQuickGateToast(`Error: ${res.error}`);
+      } else {
+        setQuickGateEnabled(nextState);
+        setQuickGateToast(
+          nextState
+            ? "✅ Quick Gate Register (Camera Scan & Dynamic Kiosk) Activated!"
+            : "❌ Quick Gate Register Disabled for this PG."
+        );
+        router.refresh();
+      }
+    } catch (err: any) {
+      setQuickGateToast(`Error: ${err?.message || "Failed to update Quick Gate"}`);
+    } finally {
+      setIsTogglingQuickGate(false);
+      setTimeout(() => setQuickGateToast(null), 3500);
     }
   };
 
@@ -677,6 +710,66 @@ export function PgDetailsModal({
             </span>
             <span className="text-[10px] font-bold text-slate-400">
               {gatePassEnabled ? "Gate Security Active" : "No Passes Allowed"}
+            </span>
+          </div>
+        </div>
+
+        {/* SECTION 2.7: QUICK GATE REGISTER (SHORT IN/OUT & DYNAMIC KIOSK) MASTER SWITCH */}
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-violet-600 text-white flex items-center justify-center font-bold shrink-0">
+                <QrCode className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs font-black text-slate-900 truncate">
+                  Quick Gate Register (Short In/Out Scanner)
+                </h3>
+                <p className="text-[10px] text-slate-400 truncate">
+                  Enable Center Camera Scanner, Dynamic Kiosk QR, Geo-Poster &amp; Live Photo Log
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleQuickGateFacility}
+              disabled={isTogglingQuickGate}
+              className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition active:scale-95 shadow-2xs ${
+                quickGateEnabled
+                  ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20"
+                  : "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+              }`}
+            >
+              <Power className="w-3.5 h-3.5" />
+              <span>
+                {isTogglingQuickGate
+                  ? "Updating..."
+                  : quickGateEnabled
+                  ? "Quick Gate: Enabled"
+                  : "Quick Gate: Disabled"}
+              </span>
+            </button>
+          </div>
+
+          {quickGateToast && (
+            <div className="p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-900 font-bold text-[11px] flex items-center gap-1.5 animate-in fade-in">
+              <Sparkles className="w-4 h-4 text-violet-600 shrink-0" />
+              <span>{quickGateToast}</span>
+            </div>
+          )}
+
+          <div className="p-2.5 bg-white rounded-xl border border-slate-200/90 flex items-center justify-between text-[11px]">
+            <span className="text-slate-600">
+              Current Quick Gate Status:{" "}
+              <strong className={quickGateEnabled ? "text-emerald-600" : "text-rose-600"}>
+                {quickGateEnabled
+                  ? "Active (Center Camera Scan & Kiosk QR Enabled)"
+                  : "Disabled (Hidden from Tenants & Owners)"}
+              </strong>
+            </span>
+            <span className="text-[10px] font-bold text-slate-400">
+              {quickGateEnabled ? "Anti-Proxy Lock ON" : "Not Active"}
             </span>
           </div>
         </div>
