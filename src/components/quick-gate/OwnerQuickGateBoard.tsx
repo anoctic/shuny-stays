@@ -16,29 +16,26 @@ import {
   Settings,
   X,
   Image as ImageIcon,
+  History,
+  Search,
+  Calendar,
+  RefreshCw,
 } from "lucide-react";
 import { QuickGateLog, QuickGatePgConfig, UserRole } from "@/types/schema.types";
 import { QuickGateScannerModal } from "./QuickGateScannerModal";
 import { GateKioskAndPosterModal } from "./GateKioskAndPosterModal";
-import { submitQuickGateMoveAction } from "@/app/actions/quick-gate";
+import {
+  fetchPgQuickGateHistoryAction,
+  submitQuickGateMoveAction,
+} from "@/app/actions/quick-gate";
+import { formatDeterministicDate, formatDeterministicIstTime } from "@/lib/utils/date-format";
+import { getTodayISTDateString } from "@/lib/utils/billing-cycle";
 
 interface OwnerQuickGateBoardProps {
   config: QuickGatePgConfig | null;
   activeOut: QuickGateLog[];
   todayLogs: QuickGateLog[];
   viewerRole: UserRole;
-}
-
-function formatTime(iso: string | null | undefined): string {
-  if (!iso) return "--:--";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "--:--";
-  return d.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: "Asia/Kolkata",
-  });
 }
 
 function formatDuration(outIso: string, inIso?: string | null): string {
@@ -66,6 +63,14 @@ export function OwnerQuickGateBoard({
   const [markingId, setMarkingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  // Full Past-Date History Modal state
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [historyDate, setHistoryDate] = useState<string>(() => getTodayISTDateString());
+  const [historyAllDates, setHistoryAllDates] = useState(false);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyLogs, setHistoryLogs] = useState<QuickGateLog[]>(todayLogs);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
@@ -92,6 +97,35 @@ export function OwnerQuickGateBoard({
 
   const canEditSettings = viewerRole === "owner" || viewerRole === "super_admin";
   const overdueCount = activeOut.filter((l) => l.is_overdue).length;
+
+  const loadHistory = async (opts?: {
+    dateYmd?: string | null;
+    allDates?: boolean;
+    search?: string;
+  }) => {
+    const useAll = opts?.allDates ?? historyAllDates;
+    const targetDate = useAll ? null : opts?.dateYmd ?? historyDate;
+    const q = opts?.search ?? historySearch;
+
+    setHistoryLoading(true);
+    try {
+      const res = await fetchPgQuickGateHistoryAction({
+        pgId: config.pgId,
+        dateYmd: targetDate,
+        search: q,
+      });
+      if (res?.logs) {
+        setHistoryLogs(res.logs);
+      }
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  const handleOpenHistory = () => {
+    setIsHistoryOpen(true);
+    loadHistory({ dateYmd: historyDate, allDates: historyAllDates, search: historySearch });
+  };
 
   const handleManualMarkIn = async (log: QuickGateLog) => {
     setMarkingId(log.id);
@@ -136,8 +170,9 @@ export function OwnerQuickGateBoard({
             )}
           </div>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Mode: <strong className="text-slate-700 uppercase">{config.mode.replace("_", " ")}</strong> •{" "}
-            Curfew:{" "}
+            Mode:{" "}
+            <strong className="text-slate-700 uppercase">{config.mode.replace("_", " ")}</strong>{" "}
+            • Curfew:{" "}
             <strong className="text-slate-700">
               {config.curfewTime ? `${config.curfewTime} IST` : "No Curfew Set"}
             </strong>{" "}
@@ -163,6 +198,15 @@ export function OwnerQuickGateBoard({
           >
             <QrCode className="w-3.5 h-3.5 text-emerald-400" />
             <span>Live Kiosk QR</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenHistory}
+            className="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-black flex items-center gap-1.5 transition"
+          >
+            <History className="w-3.5 h-3.5" />
+            <span>History</span>
           </button>
 
           <button
@@ -256,7 +300,8 @@ export function OwnerQuickGateBoard({
 
                 <div className="flex items-center justify-between text-[10.5px] text-slate-600 pt-1 border-t border-slate-200/60">
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> Out: <strong>{formatTime(log.out_at)}</strong>
+                    <Clock className="w-3 h-3" /> Out:{" "}
+                    <strong>{formatDeterministicIstTime(log.out_at)}</strong>
                   </span>
                   {log.out_distance_m != null && (
                     <span className="flex items-center gap-0.5 text-sky-700 font-bold">
@@ -293,9 +338,18 @@ export function OwnerQuickGateBoard({
       {/* Today's Complete Register */}
       {todayLogs.length > 0 && (
         <div className="space-y-2 pt-2 border-t border-slate-100">
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
-            Today&apos;s Movement Register ({todayLogs.length})
-          </h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
+              Today&apos;s Movement Register ({todayLogs.length})
+            </h3>
+            <button
+              type="button"
+              onClick={handleOpenHistory}
+              className="text-[11px] font-black text-indigo-600 hover:underline flex items-center gap-1"
+            >
+              <History className="w-3 h-3" /> View All Past Dates →
+            </button>
+          </div>
           <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
             {todayLogs.map((log) => (
               <div
@@ -338,8 +392,10 @@ export function OwnerQuickGateBoard({
                       <span className="capitalize font-semibold">{log.reason_category}</span>
                     </span>
                     <div className="text-[10px] text-slate-500">
-                      Out: <strong>{formatTime(log.out_at)}</strong> → In:{" "}
-                      <strong>{log.in_at ? formatTime(log.in_at) : "Still Outside"}</strong>
+                      Out: <strong>{formatDeterministicIstTime(log.out_at)}</strong> → In:{" "}
+                      <strong>
+                        {log.in_at ? formatDeterministicIstTime(log.in_at) : "Still Outside"}
+                      </strong>
                     </div>
                   </div>
                 </div>
@@ -360,7 +416,193 @@ export function OwnerQuickGateBoard({
         </div>
       )}
 
-      {/* Modals */}
+      {/* FULL PAST-DATE QUICK GATE HISTORY MODAL */}
+      {isHistoryOpen && (
+        <div className="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150">
+          <div className="bg-white w-full max-w-[640px] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border border-slate-200">
+            <div className="px-4 py-3.5 bg-slate-950 text-white flex items-center justify-between shrink-0">
+              <div>
+                <h3 className="text-sm font-black flex items-center gap-1.5">
+                  <History className="w-4 h-4 text-indigo-400" />
+                  <span>Quick Gate Register — Date-Wise History</span>
+                </h3>
+                <p className="text-[10.5px] text-slate-400">
+                  Check who went OUT or came IN on any date with live photos &amp; timestamps
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsHistoryOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Filter Bar */}
+            <div className="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                  <input
+                    type="date"
+                    value={historyDate}
+                    disabled={historyAllDates}
+                    max={getTodayISTDateString()}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setHistoryDate(val);
+                      setHistoryAllDates(false);
+                      loadHistory({ dateYmd: val, allDates: false });
+                    }}
+                    className="text-xs font-black text-slate-900 focus:outline-hidden disabled:opacity-40"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextAll = !historyAllDates;
+                    setHistoryAllDates(nextAll);
+                    loadHistory({ allDates: nextAll });
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black border transition ${
+                    historyAllDates
+                      ? "bg-indigo-600 text-white border-indigo-600"
+                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                  }`}
+                >
+                  {historyAllDates ? "Showing All Recent Days" : "All Recent Days"}
+                </button>
+
+                <div className="flex-1 min-w-[160px] flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5">
+                  <Search className="w-3.5 h-3.5 text-slate-400" />
+                  <input
+                    type="text"
+                    value={historySearch}
+                    onChange={(e) => {
+                      setHistorySearch(e.target.value);
+                      loadHistory({ search: e.target.value });
+                    }}
+                    placeholder="Search resident, room, reason..."
+                    className="w-full text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-[10.5px] font-extrabold text-slate-600">
+                <span className="px-2 py-0.5 rounded-lg bg-white border border-slate-200">
+                  Total Entries: {historyLogs.length}
+                </span>
+                <span className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Returned: {historyLogs.filter((l) => l.status === "returned").length}
+                </span>
+                <span className="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                  Outside: {historyLogs.filter((l) => l.status === "out").length}
+                </span>
+              </div>
+            </div>
+
+            {/* Results List */}
+            <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
+              {historyLoading ? (
+                <div className="py-12 text-center space-y-2">
+                  <RefreshCw className="w-6 h-6 animate-spin text-indigo-600 mx-auto" />
+                  <p className="text-xs font-bold text-slate-500">Loading gate history...</p>
+                </div>
+              ) : historyLogs.length === 0 ? (
+                <div className="py-12 text-center text-xs font-bold text-slate-400">
+                  No Quick Gate entries found for this filter/date.
+                </div>
+              ) : (
+                historyLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-black text-slate-900">
+                            {log.tenant_name}
+                          </span>
+                          <span className="text-[10px] font-bold text-slate-500">
+                            • Room {log.room_number} ({log.building_name})
+                          </span>
+                        </div>
+                        <div className="text-[10.5px] text-slate-600 mt-0.5">
+                          Date: <strong>{formatDeterministicDate(log.out_at)}</strong> • Reason:{" "}
+                          <strong className="capitalize">{log.reason_category}</strong>
+                          {log.reason_note ? ` (${log.reason_note})` : ""}
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[9.5px] font-black shrink-0 ${
+                          log.status === "returned"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-amber-100 text-amber-900 border border-amber-200"
+                        }`}
+                      >
+                        {log.status === "returned"
+                          ? `Returned (${formatDuration(log.out_at, log.in_at)})`
+                          : "Still OUT"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between flex-wrap gap-2 pt-1.5 border-t border-slate-200/70 text-[10.5px]">
+                      <div className="space-y-0.5 text-slate-600">
+                        <div>
+                          Out: <strong>{formatDeterministicIstTime(log.out_at)}</strong>{" "}
+                          <span className="text-[9.5px] text-slate-400">
+                            ({log.out_method.replace("_", " ")})
+                          </span>
+                        </div>
+                        <div>
+                          In:{" "}
+                          <strong>
+                            {log.in_at ? formatDeterministicIstTime(log.in_at) : "Not returned yet"}
+                          </strong>
+                          {log.in_method && (
+                            <span className="text-[9.5px] text-slate-400">
+                              {" "}
+                              ({log.in_method.replace("_", " ")})
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {log.out_photo_url && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewPhotoUrl(log.out_photo_url!)}
+                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-100"
+                          >
+                            <ImageIcon className="w-3 h-3 text-amber-600" />
+                            <span>Exit Photo</span>
+                          </button>
+                        )}
+                        {log.in_photo_url && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewPhotoUrl(log.in_photo_url!)}
+                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-100"
+                          >
+                            <ImageIcon className="w-3 h-3 text-emerald-600" />
+                            <span>Return Photo</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Scanner & Kiosk Modals */}
       <QuickGateScannerModal
         isOpen={isScannerOpen}
         onClose={() => setIsScannerOpen(false)}

@@ -6,13 +6,20 @@ import {
  CheckCircle2,
  Building2,
  Lock,
+ Calendar,
+ History,
+ RefreshCw,
 } from "lucide-react";
 import {
  AttendanceStatus,
  BedAttendanceItem,
  UserRole,
 } from "@/types/schema.types";
-import { saveAttendanceAction } from "@/app/actions/attendance";
+import {
+ getAttendanceHistoryByDateAction,
+ saveAttendanceAction,
+} from "@/app/actions/attendance";
+import { formatDeterministicDate } from "@/lib/utils/date-format";
 
 interface FloorData {
  floor_id: string;
@@ -45,6 +52,7 @@ interface AttendanceSheetProps {
  userRole: UserRole;
  userName: string;
  assignedBuildingIds?: string[];
+ todayDateStr?: string;
 }
 
 export function AttendanceSheet({
@@ -52,33 +60,61 @@ export function AttendanceSheet({
  userRole,
  userName,
  assignedBuildingIds = [],
+ todayDateStr,
 }: AttendanceSheetProps) {
  const router = useRouter();
  const isAdminScoped = userRole === "admin";
+ const fallbackToday = todayDateStr || new Date().toISOString().slice(0, 10);
+ const [selectedDate, setSelectedDate] = useState<string>(fallbackToday);
+ const [buildingsData, setBuildingsData] = useState<BuildingData[]>(initialBuildings);
+ const [loadingHistory, setLoadingHistory] = useState(false);
  const [selectedBuildingId, setSelectedBuildingId] = useState<string>("all");
  const [isPending, startTransition] = useTransition();
  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
+ const buildStatusMap = (bldgs: BuildingData[]) => {
+   const map: Record<string, { status: AttendanceStatus; tenant_id: string }> = {};
+   bldgs.forEach((b) => {
+     b.floors.forEach((f) => {
+       f.beds.forEach((bed) => {
+         map[bed.bed_id] = {
+           status: bed.status,
+           tenant_id: bed.tenant_id,
+         };
+       });
+     });
+   });
+   return map;
+ };
+
  // Maintain local state of bed statuses keyed by bed_id
  const [bedStatuses, setBedStatuses] = useState<
  Record<string, { status: AttendanceStatus; tenant_id: string }>
- >(() => {
- const map: Record<string, { status: AttendanceStatus; tenant_id: string }> = {};
- initialBuildings.forEach((b) => {
- b.floors.forEach((f) => {
- f.beds.forEach((bed) => {
- map[bed.bed_id] = {
- status: bed.status,
- tenant_id: bed.tenant_id,
+ >(() => buildStatusMap(initialBuildings));
+
+ const handleDateChange = async (newDate: string) => {
+   if (!newDate) return;
+   setSelectedDate(newDate);
+   setLoadingHistory(true);
+   try {
+     const res = await getAttendanceHistoryByDateAction(newDate, selectedBuildingId);
+     if (res?.buildings) {
+       setBuildingsData(res.buildings as BuildingData[]);
+       setBedStatuses(buildStatusMap(res.buildings as BuildingData[]));
+     }
+   } finally {
+     setLoadingHistory(false);
+   }
  };
- });
- });
- });
- return map;
- });
+
+ const getYesterdayStr = () => {
+   const [y, m, d] = fallbackToday.split("-").map(Number);
+   const dt = new Date(Date.UTC(y, m - 1, d - 1));
+   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+ };
 
  // Filter buildings according to selection & admin permissions
- const filteredBuildings = initialBuildings.filter((b) => {
+ const filteredBuildings = buildingsData.filter((b) => {
  if (isAdminScoped && assignedBuildingIds.length > 0) {
  if (!assignedBuildingIds.includes(b.building_id)) return false;
  }
@@ -156,15 +192,80 @@ export function AttendanceSheet({
  });
  });
 
- await saveAttendanceAction(itemsToSave);
+ await saveAttendanceAction(itemsToSave, selectedDate);
  router.refresh();
- setSaveSuccessMsg("Attendance saved & synced live to all Tenant apps!");
+ setSaveSuccessMsg(
+   selectedDate === fallbackToday
+     ? "Today's attendance saved & synced live to all Tenant apps!"
+     : `Attendance for ${formatDeterministicDate(`${selectedDate}T12:00:00Z`)} saved & synced!`
+ );
  setTimeout(() => setSaveSuccessMsg(null), 4000);
  });
  };
 
+ const isViewingPastDate = selectedDate !== fallbackToday;
+
  return (
  <div className="space-y-3.5 pb-20">
+ {/* 0. Attendance History Date Switcher Bar */}
+ <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+ <div className="flex items-center gap-2">
+ <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+ <History className="w-4 h-4" />
+ </div>
+ <div>
+ <div className="text-xs font-black text-slate-900 flex items-center gap-1.5">
+ <span>{isViewingPastDate ? "Attendance History" : "Today's Roll Call"}</span>
+ {isViewingPastDate && (
+ <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-black">
+ {formatDeterministicDate(`${selectedDate}T12:00:00Z`)}
+ </span>
+ )}
+ </div>
+ <p className="text-[10px] text-slate-500">
+ Select any date to inspect past resident attendance or mark roll call
+ </p>
+ </div>
+ </div>
+
+ <div className="flex items-center gap-1.5 flex-wrap">
+ <button
+ type="button"
+ onClick={() => handleDateChange(fallbackToday)}
+ className={`px-2.5 py-1.5 rounded-xl text-[10.5px] font-black border transition ${
+ selectedDate === fallbackToday
+ ? "bg-indigo-600 text-white border-indigo-600"
+ : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+ }`}
+ >
+ Today
+ </button>
+ <button
+ type="button"
+ onClick={() => handleDateChange(getYesterdayStr())}
+ className={`px-2.5 py-1.5 rounded-xl text-[10.5px] font-black border transition ${
+ selectedDate === getYesterdayStr()
+ ? "bg-indigo-600 text-white border-indigo-600"
+ : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+ }`}
+ >
+ Yesterday
+ </button>
+ <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1">
+ <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+ <input
+ type="date"
+ value={selectedDate}
+ max={fallbackToday}
+ onChange={(e) => handleDateChange(e.target.value)}
+ className="text-[11px] font-black text-slate-900 bg-transparent focus:outline-hidden"
+ aria-label="Select Attendance History Date"
+ />
+ </div>
+ {loadingHistory && <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />}
+ </div>
+ </div>
+
  {/* 1. Daily Roll Call Summary Header Card */}
  <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-2">
  <div>
@@ -199,7 +300,7 @@ export function AttendanceSheet({
  </button>
  )}
 
- {initialBuildings.map((b) => {
+ {buildingsData.map((b) => {
  const locked = isAdminScoped && assignedBuildingIds.length > 0 && !assignedBuildingIds.includes(b.building_id);
  const selected = selectedBuildingId === b.building_id;
 

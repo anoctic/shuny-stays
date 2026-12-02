@@ -271,3 +271,58 @@ export async function getPgQuickGateRegister(
     return { config: null, activeOut: [], todayLogs: [] };
   }
 }
+
+export async function getPgQuickGateHistory(params: {
+  pgId: string;
+  dateYmd?: string | null;
+  search?: string | null;
+  buildingId?: string | null;
+}): Promise<{ logs: QuickGateLog[]; curfewTime: string | null }> {
+  if (!params.pgId) return { logs: [], curfewTime: null };
+  try {
+    const admin = createAdminClient();
+    const config = await getPgQuickGateConfig(params.pgId);
+
+    let q = (admin.from("quick_gate_logs" as any) as any)
+      .select(`
+        *,
+        tenants(full_name, phone, profile_photo_url, building_id, buildings(name), rooms(room_number), beds(bed_name))
+      `)
+      .eq("pg_id", params.pgId)
+      .order("out_at", { ascending: false })
+      .limit(250);
+
+    if (params.buildingId) {
+      q = q.eq("building_id", params.buildingId);
+    }
+
+    if (params.dateYmd && /^\d{4}-\d{2}-\d{2}$/.test(params.dateYmd.trim())) {
+      const d = params.dateYmd.trim();
+      q = q.gte("out_at", `${d}T00:00:00+05:30`).lte("out_at", `${d}T23:59:59+05:30`);
+    }
+
+    const { data, error } = await q;
+    if (error) {
+      console.warn("getPgQuickGateHistory error:", error);
+      return { logs: [], curfewTime: config?.curfewTime || null };
+    }
+
+    let logs = (data || []).map((r: any) => enrichLogRow(r, config?.curfewTime));
+    const searchQ = (params.search || "").trim().toLowerCase();
+    if (searchQ) {
+      logs = logs.filter(
+        (l: QuickGateLog) =>
+          (l.tenant_name || "").toLowerCase().includes(searchQ) ||
+          (l.room_number || "").toLowerCase().includes(searchQ) ||
+          (l.tenant_phone || "").toLowerCase().includes(searchQ) ||
+          (l.reason_category || "").toLowerCase().includes(searchQ)
+      );
+    }
+
+    return { logs, curfewTime: config?.curfewTime || null };
+  } catch (err) {
+    console.warn("getPgQuickGateHistory exception:", err);
+    return { logs: [], curfewTime: null };
+  }
+}
+

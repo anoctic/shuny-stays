@@ -66,9 +66,18 @@ interface TenantHomeExplorerProps {
  passes: GatePassItem[];
  attendance: {
  todayStatus: "present" | "absent" | "day_pass" | "night_pass";
+ isTodayMarked?: boolean;
  markedAt: string;
  markedBy: string;
- history: { date: string; status: string; note?: string }[];
+ joiningDate?: string;
+ formattedJoiningDate?: string;
+ totalDaysSinceJoin?: number;
+ markedDaysCount?: number;
+ presentCount?: number;
+ absentCount?: number;
+ passCount?: number;
+ percentage?: number;
+ history: { date: string; label?: string; status: string; note?: string }[];
  };
  messMenu: {
  breakfast: string;
@@ -522,18 +531,24 @@ export function TenantHomeExplorer({
  type="button"
  onClick={() => setIsIdQrModalOpen(true)}
  title="Tap to enlarge & scan dynamic Resident ID QR"
- className="w-12 h-12 rounded-xl bg-white p-1 flex flex-col items-center justify-center text-slate-900 shadow-sm shrink-0 hover:ring-2 hover:ring-white/80 active:scale-95 transition cursor-pointer"
+ className="shrink-0 hover:ring-2 hover:ring-white/80 active:scale-95 transition cursor-pointer rounded-2xl"
  >
+ {quickGateEnabled ? (
+ <LiveRotatingResidentGateQr tenantId={activeTenantId} variant="card" />
+ ) : (
+ <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white p-1.5 flex flex-col items-center justify-center text-slate-900 shadow-lg border-2 border-white/80">
  <img
- src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(
+ src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
  verifyIdUrl
  )}&color=0F172A`}
  alt="Resident ID QR"
- className="w-8 h-8 object-contain"
+ className="w-full h-full object-contain rounded-lg"
  />
- <span className="text-[6.5px] font-black text-indigo-700 leading-none mt-0.5">
- SCAN ID
+ <span className="text-[7px] font-black text-indigo-700 leading-none mt-0.5">
+ TAP TO ZOOM
  </span>
+ </div>
+ )}
  </button>
  </div>
 
@@ -649,7 +664,10 @@ export function TenantHomeExplorer({
  Today&apos;s Live Attendance
  </div>
  <div className="text-[10px] text-slate-500 mt-0.5">
- {attendance.markedAt} • {attendance.markedBy}
+ {attendance.isTodayMarked
+ ? `Updated ${formatDeterministicIstTime(attendance.markedAt)}`
+ : "Roll Call Pending Today"}{" "}
+ • {attendance.markedBy}
  </div>
  </div>
  <span className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${attBadge.cls}`}>
@@ -662,33 +680,67 @@ export function TenantHomeExplorer({
  onClick={() => setShowHistory(!showHistory)}
  className="w-full pt-2 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-extrabold text-indigo-600"
  >
- <span>30-Day Attendance Record: 95%</span>
- <span className="flex items-center gap-0.5">
+ <span>
+ Attendance Since {attendance.formattedJoiningDate || joinDate || "Joining"}:{" "}
+ {attendance.percentage ?? 100}%
+ {(attendance.markedDaysCount ?? 0) > 0
+ ? ` (${(attendance.presentCount ?? 0) + (attendance.passCount ?? 0)}/${attendance.markedDaysCount} Marked)`
+ : ` (${attendance.totalDaysSinceJoin ?? attendance.history.length} Days)`}
+ </span>
+ <span className="flex items-center gap-0.5 shrink-0 ml-2">
  {showHistory ? "Hide ▲" : "View History ▼"}
  </span>
  </button>
 
  {showHistory && (
- <div className="grid grid-cols-7 gap-1 pt-1 text-center text-[9px] font-extrabold">
- {Array.from({ length: 14 }, (_, i) => {
- const dayNum = i + 5;
- const isPass = dayNum === 12;
- const isAbs = dayNum === 9;
+ <div className="space-y-2 pt-1">
+ <div className="flex items-center gap-2 flex-wrap text-[9px] font-bold text-slate-500">
+ <span className="inline-flex items-center gap-1">
+ <span className="w-2 h-2 rounded-xs bg-emerald-500" /> Present
+ </span>
+ <span className="inline-flex items-center gap-1">
+ <span className="w-2 h-2 rounded-xs bg-rose-500" /> Absent
+ </span>
+ <span className="inline-flex items-center gap-1">
+ <span className="w-2 h-2 rounded-xs bg-amber-500" /> Day/Night Pass
+ </span>
+ <span className="inline-flex items-center gap-1">
+ <span className="w-2 h-2 rounded-xs bg-slate-300" /> Not Marked
+ </span>
+ </div>
+ {attendance.history.length === 0 ? (
+ <p className="text-[11px] text-slate-400 font-medium">
+ Attendance tracking starts from your joining date ({attendance.formattedJoiningDate || joinDate}).
+ </p>
+ ) : (
+ <div className="grid grid-cols-5 sm:grid-cols-7 gap-1.5 text-center text-[9.5px] font-extrabold">
+ {attendance.history.map((h) => {
+ const isAbs = h.status === "absent";
+ const isPass = h.status === "day_pass" || h.status === "night_pass";
+ const isUnmarked = h.status === "unmarked";
+ const shortLabel = h.label || h.date.slice(5);
+ const code = isAbs ? "A" : isPass ? "PASS" : isUnmarked ? "--" : "P";
  return (
  <div
- key={dayNum}
- className={`py-1 rounded ${
+ key={h.date}
+ title={`${h.date}: ${h.status}`}
+ className={`py-1.5 px-1 rounded-lg border ${
  isAbs
- ? "bg-rose-50 text-rose-700 border border-rose-200"
+ ? "bg-rose-50 text-rose-700 border-rose-200"
  : isPass
- ? "bg-amber-50 text-amber-700 border border-amber-200"
- : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+ ? "bg-amber-50 text-amber-800 border-amber-200"
+ : isUnmarked
+ ? "bg-slate-50 text-slate-400 border-slate-200"
+ : "bg-emerald-50 text-emerald-700 border-emerald-200"
  }`}
  >
- {dayNum}
+ <div className="leading-tight truncate">{shortLabel}</div>
+ <div className="text-[8.5px] opacity-85 mt-0.5">{code}</div>
  </div>
  );
  })}
+ </div>
+ )}
  </div>
  )}
  </div>

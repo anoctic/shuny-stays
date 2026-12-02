@@ -11,7 +11,7 @@ import {
   verifyActionTicket,
   verifyGateQrToken,
 } from "@/lib/utils/gate-qr";
-import { getPgQuickGateConfig, getTenantQuickGateContext } from "@/lib/data/quick-gate";
+import { getPgQuickGateConfig, getPgQuickGateHistory, getTenantQuickGateContext } from "@/lib/data/quick-gate";
 import { QuickGateMethod, QuickGateMode } from "@/types/schema.types";
 
 async function checkIsSuperAdmin(): Promise<boolean> {
@@ -584,3 +584,35 @@ export async function submitQuickGateMoveAction(formData: FormData) {
     };
   }
 }
+
+/**
+ * Owner / Admin Action: Fetch historical Quick Gate In/Out logs by date and/or resident search
+ */
+export async function fetchPgQuickGateHistoryAction(params: {
+  pgId: string;
+  dateYmd?: string | null;
+  search?: string | null;
+}) {
+  const session = await getCurrentUserSession();
+  const isStaffOrOwner =
+    session.role === "owner" ||
+    session.role === "admin" ||
+    session.role === "super_admin" ||
+    session.is_super_admin;
+
+  if (!isStaffOrOwner) {
+    return { error: "Unauthorized to inspect Quick Gate history.", logs: [] };
+  }
+  if (session.role !== "super_admin" && !session.is_super_admin && session.pg_id !== params.pgId) {
+    return { error: "Property mismatch.", logs: [] };
+  }
+
+  const res = await getPgQuickGateHistory({
+    pgId: params.pgId,
+    dateYmd: params.dateYmd,
+    search: params.search,
+  });
+
+  return { success: true, logs: res.logs, curfewTime: res.curfewTime };
+}
+

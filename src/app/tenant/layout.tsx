@@ -48,7 +48,7 @@ export default async function TenantLayout({
  "tenants",
  "rent_payments",
  "security_deposits",
- "attendance_logs",
+ "pg_attendance_logs",
  "complaints",
  "mess_menu",
  "meal_polls",

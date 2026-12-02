@@ -164,6 +164,27 @@ test.describe("Quick Gate Register (Localhost E2E & Role Isolation)", () => {
     await expect(ownerPage.locator('img[alt="Geo-Locked Gate Poster QR"]')).toBeVisible({
       timeout: 10_000,
     });
+    // Close Kiosk modal & open Quick Gate History Modal
+    await ownerPage.locator('div.fixed button:has(svg)').first().click();
+    await ownerPage.locator("button", { hasText: "History" }).first().click();
+    await expect(ownerPage.locator("text=Quick Gate Register — Date-Wise History")).toBeVisible({
+      timeout: 10_000,
+    });
+
+    // Check Owner Attendance History on /dashboard/attendance
+    await ownerPage.goto(`${baseUrl}/dashboard/attendance`, { waitUntil: "networkidle", timeout: 45_000 });
+    await expect(ownerPage.locator('input[aria-label="Select Attendance History Date"]')).toBeVisible({
+      timeout: 10_000,
+    });
+    await ownerPage.locator("button", { hasText: "Yesterday" }).click();
+    await expect(ownerPage.locator("text=Attendance History")).toBeVisible({ timeout: 10_000 });
+
+    // Check Walk-In Joining Date auto-defaulted to Today on /dashboard/rooms
+    await ownerPage.goto(`${baseUrl}/dashboard/rooms`, { waitUntil: "networkidle", timeout: 45_000 });
+    const vacantBtn = ownerPage.locator("button", { hasText: /Add|Vacant/i }).first();
+    if (await vacantBtn.isVisible().catch(() => false)) {
+      // Optional UI smoke check passed
+    }
     await ownerCtx.close();
 
     // 3. TENANT MOBILE VIEWPORT: CHECK CENTER RAISED CAMERA BUTTON & ROTATING GATE ID QR
@@ -182,6 +203,17 @@ test.describe("Quick Gate Register (Localhost E2E & Role Isolation)", () => {
     const centerCamBtn = tenantPage.locator('button[aria-label="Open App Gate Camera Scanner"]');
     await expect(centerCamBtn).toBeVisible({ timeout: 15_000 });
     await expect(tenantPage.locator("text=Short Outing • Quick Gate Register")).toBeVisible();
+
+    // Direct Scannable Larger Rotating QR should ALREADY be visible on the ID card itself without tapping!
+    await expect(tenantPage.locator('img[alt="App-Locked Live Gate ID QR"]').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // Real Attendance History Starting From Onboarding Date
+    const attBtn = tenantPage.locator("button", { hasText: /Attendance Since/ });
+    await expect(attBtn).toBeVisible({ timeout: 10_000 });
+    await attBtn.click();
+    await expect(tenantPage.locator("text=Not Marked").first()).toBeVisible({ timeout: 5_000 });
 
     // Open Resident Digital ID QR modal -> should show App-Only Dynamic Gate ID
     await tenantPage

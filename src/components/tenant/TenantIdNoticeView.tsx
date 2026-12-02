@@ -244,23 +244,32 @@ export function TenantIdNoticeView({
             </div>
           </div>
 
-          {/* Interactive Dynamic QR Code Button */}
+          {/* Interactive Larger Scannable Dynamic QR Code Button */}
           <button
             type="button"
             onClick={() => setIsQrModalOpen(true)}
-            className="w-12 h-12 rounded-2xl bg-white p-1 flex flex-col items-center justify-center text-slate-900 shadow-md active:scale-95 transition-transform hover:ring-2 hover:ring-white/80 cursor-pointer shrink-0"
-            title="Tap to scan & verify Resident Digital ID"
+            className="shrink-0 hover:ring-2 hover:ring-white/80 active:scale-95 transition-transform cursor-pointer rounded-2xl"
+            title="Tap to enlarge & scan Resident Digital ID"
           >
-            <img
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(
-                verifyUrl
-              )}&color=0F172A`}
-              alt="ID QR"
-              className="w-7 h-7 object-contain"
-            />
-            <span className="text-[7px] font-black text-indigo-700 leading-none mt-0.5">
-              SCAN
-            </span>
+            {quickGateEnabled ? (
+              <LiveRotatingResidentGateQr
+                tenantId={tenantRecordId || session.id}
+                variant="card"
+              />
+            ) : (
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white p-1.5 flex flex-col items-center justify-center text-slate-900 shadow-lg border-2 border-white/80">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+                    verifyUrl
+                  )}&color=0F172A`}
+                  alt="ID QR"
+                  className="w-full h-full object-contain rounded-lg"
+                />
+                <span className="text-[7px] font-black text-indigo-700 leading-none mt-0.5">
+                  TAP TO ZOOM
+                </span>
+              </div>
+            )}
           </button>
         </div>
 

@@ -12,6 +12,7 @@ import {
  walkInAddTenantAction,
 } from "@/app/actions/rooms-and-ops";
 import { CredentialsGeneratedCard } from "@/components/auth/CredentialsGeneratedCard";
+import { getTodayISTDateString } from "@/lib/utils/billing-cycle";
 
 // ==============================================================================
 // 1. WALK-IN EXPRESS ADD TENANT SHEET
@@ -219,10 +220,11 @@ export function WalkInSheet({
  </p>
  </div>
  <div>
- <label className="font-bold text-[#64748B] block mb-1">3. Joining Date (Leave blank for Today)</label>
+ <label className="font-bold text-[#64748B] block mb-1">3. Joining Date (Today&apos;s Date Auto-Selected)</label>
  <input
  name="joinDate"
  type="date"
+ defaultValue={getTodayISTDateString()}
  className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
  />
  </div>

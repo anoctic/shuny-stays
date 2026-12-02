@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUserSession } from "@/lib/auth/session";
 import { createOrUpdateCredentials } from "@/lib/auth/credentials";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getTodayISTDateString } from "@/lib/utils/billing-cycle";
 import {
  addAutoBuilding,
  addFloor,
@@ -193,7 +194,7 @@ export async function walkInAddTenantAction(
  if (!name || phone.length !== 10) {
  return { error: "Please enter Tenant Full Name and a valid 10-digit Mobile Number." };
  }
- const joinDate = ((formData.get("joinDate") as string) || "").trim() || new Date().toISOString().split("T")[0];
+ const joinDate = ((formData.get("joinDate") as string) || "").trim() || getTodayISTDateString();
  const rentPaid = formData.get("rentPaid") === "on" || formData.get("rentPaid") === "true";
  const rawDep = formData.get("depositAmount") as string;
  const parsedDep = rawDep !== null && rawDep !== "" ? parseInt(rawDep, 10) : NaN;
