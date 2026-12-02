@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUserSession } from "@/lib/auth/session";
 import { AttendanceStatus } from "@/types/schema.types";
-import { getAttendanceSheetForDate, saveAttendanceLogs } from "@/lib/data/attendance";
+import {
+  getAttendanceSheetForDate,
+  getTenantAttendanceStatus,
+  saveAttendanceLogs,
+} from "@/lib/data/attendance";
 
 export async function saveAttendanceAction(
   items: {
@@ -60,4 +64,17 @@ export async function getAttendanceHistoryByDateAction(
   });
 
   return { success: true, buildings, dateStr: dateYmd };
+}
+
+export async function getMyLiveAttendanceAction(tenantRecordId?: string | null) {
+  const session = await getCurrentUserSession();
+  if (!session?.id) {
+    return { error: "Unauthorized" };
+  }
+
+  const attendance = await getTenantAttendanceStatus(
+    tenantRecordId || session.id,
+    session.phone
+  );
+  return { success: true, attendance };
 }

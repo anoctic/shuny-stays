@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+ AlertCircle,
  CheckCircle2,
  Building2,
  Lock,
@@ -70,7 +71,18 @@ export function AttendanceSheet({
  const [loadingHistory, setLoadingHistory] = useState(false);
  const [selectedBuildingId, setSelectedBuildingId] = useState<string>("all");
  const [isPending, startTransition] = useTransition();
+ const [savingBedIds, setSavingBedIds] = useState<Record<string, boolean>>({});
  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
+ const [saveErrorMsg, setSaveErrorMsg] = useState<string | null>(null);
+ const pendingOpsRef = useRef<Map<string, number>>(new Map());
+ const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+ const showSuccessToast = (msg: string) => {
+   setSaveErrorMsg(null);
+   setSaveSuccessMsg(msg);
+   if (successTimerRef.current) clearTimeout(successTimerRef.current);
+   successTimerRef.current = setTimeout(() => setSaveSuccessMsg(null), 3500);
+ };
 
  const buildStatusMap = (bldgs: BuildingData[]) => {
    const map: Record<string, { status: AttendanceStatus; tenant_id: string }> = {};
@@ -92,9 +104,29 @@ export function AttendanceSheet({
  Record<string, { status: AttendanceStatus; tenant_id: string }>
  >(() => buildStatusMap(initialBuildings));
 
+ // Sync live server updates (from Realtime / router.refresh) for Today's Roll Call
+ // without overwriting beds that currently have an in-flight tap save.
+ useEffect(() => {
+   if (selectedDate !== fallbackToday) return;
+   setBuildingsData(initialBuildings);
+   const fresh = buildStatusMap(initialBuildings);
+   setBedStatuses((prev) => {
+     const next: Record<string, { status: AttendanceStatus; tenant_id: string }> = {};
+     Object.keys(fresh).forEach((bedId) => {
+       if ((pendingOpsRef.current.get(bedId) || 0) > 0 && prev[bedId]) {
+         next[bedId] = prev[bedId];
+       } else {
+         next[bedId] = fresh[bedId];
+       }
+     });
+     return next;
+   });
+ }, [initialBuildings, selectedDate, fallbackToday]);
+
  const handleDateChange = async (newDate: string) => {
    if (!newDate) return;
    setSelectedDate(newDate);
+   setSaveErrorMsg(null);
    setLoadingHistory(true);
    try {
      const res = await getAttendanceHistoryByDateAction(newDate, selectedBuildingId);
@@ -138,42 +170,129 @@ export function AttendanceSheet({
  });
  });
 
- // Status toggle handler
- const handleStatusChange = (
- bedId: string,
- tenantId: string,
+ // Immediate auto-save status toggle handler
+ const handleStatusChange = async (
+ bed: BedAttendanceItem,
  newStatus: AttendanceStatus
  ) => {
+ const bedId = bed.bed_id;
+ const prevStatus = bedStatuses[bedId]?.status || bed.status;
+
+ pendingOpsRef.current.set(bedId, (pendingOpsRef.current.get(bedId) || 0) + 1);
+ setSavingBedIds((prev) => ({ ...prev, [bedId]: true }));
+ setSaveErrorMsg(null);
  setBedStatuses((prev) => ({
  ...prev,
- [bedId]: { status: newStatus, tenant_id: tenantId },
+ [bedId]: { status: newStatus, tenant_id: bed.tenant_id },
  }));
+
+ try {
+ const res = await saveAttendanceAction(
+ [
+ {
+ tenant_id: bed.tenant_id,
+ bed_id: bed.bed_id,
+ floor_id: bed.floor_id,
+ building_id: bed.building_id,
+ status: newStatus,
+ },
+ ],
+ selectedDate
+ );
+
+ if (res && "error" in res && res.error) {
+ setBedStatuses((prev) => ({
+ ...prev,
+ [bedId]: { status: prevStatus, tenant_id: bed.tenant_id },
+ }));
+ setSaveErrorMsg(res.error);
+ } else {
+ showSuccessToast(
+ `${bed.tenant_name}: Marked ${newStatus.replace("_", " ")} & synced live!`
+ );
+ router.refresh();
+ }
+ } catch {
+ setBedStatuses((prev) => ({
+ ...prev,
+ [bedId]: { status: prevStatus, tenant_id: bed.tenant_id },
+ }));
+ setSaveErrorMsg("Failed to sync attendance. Please check connection and retry.");
+ } finally {
+ const remaining = Math.max(0, (pendingOpsRef.current.get(bedId) || 1) - 1);
+ if (remaining === 0) pendingOpsRef.current.delete(bedId);
+ else pendingOpsRef.current.set(bedId, remaining);
+ setSavingBedIds((prev) => {
+ const next = { ...prev };
+ delete next[bedId];
+ return next;
+ });
+ }
  };
 
- // Mark all remaining beds on a floor as "present"
- const handleMarkFloorRemainingPresent = (floorBeds: BedAttendanceItem[]) => {
+ // Mark all remaining beds on a floor as "present" and immediately persist
+ const handleMarkFloorRemainingPresent = async (floorBeds: BedAttendanceItem[]) => {
+ const updates: {
+ tenant_id: string;
+ bed_id: string;
+ floor_id: string;
+ building_id: string;
+ status: AttendanceStatus;
+ }[] = [];
+
+ floorBeds.forEach((bed) => {
+ const current = bedStatuses[bed.bed_id]?.status || bed.status;
+ if (current !== "day_pass" && current !== "night_pass") {
+ updates.push({
+ tenant_id: bed.tenant_id,
+ bed_id: bed.bed_id,
+ floor_id: bed.floor_id,
+ building_id: bed.building_id,
+ status: "present",
+ });
+ }
+ });
+
+ if (updates.length === 0) return;
+
+ setSaveErrorMsg(null);
  setBedStatuses((prev) => {
  const next = { ...prev };
- floorBeds.forEach((bed) => {
- const current = next[bed.bed_id]?.status || bed.status;
- // Don't overwrite if they are on pass
- if (current !== "day_pass" && current !== "night_pass") {
- next[bed.bed_id] = {
- status: "present",
- tenant_id: bed.tenant_id,
- };
- }
+ updates.forEach((u) => {
+ pendingOpsRef.current.set(u.bed_id, (pendingOpsRef.current.get(u.bed_id) || 0) + 1);
+ next[u.bed_id] = { status: "present", tenant_id: u.tenant_id };
  });
  return next;
  });
+
+ try {
+ const res = await saveAttendanceAction(updates, selectedDate);
+ if (res && "error" in res && res.error) {
+ setSaveErrorMsg(res.error);
+ } else {
+ showSuccessToast(`Marked ${updates.length} resident(s) Present & synced live!`);
+ router.refresh();
+ }
+ } catch {
+ setSaveErrorMsg("Failed to save floor attendance. Please try again.");
+ } finally {
+ updates.forEach((u) => {
+ const remaining = Math.max(0, (pendingOpsRef.current.get(u.bed_id) || 1) - 1);
+ if (remaining === 0) pendingOpsRef.current.delete(u.bed_id);
+ else pendingOpsRef.current.set(u.bed_id, remaining);
+ });
+ }
  };
 
  // Save & Sync all attendance
  const handleSaveAndSync = () => {
+ setSaveErrorMsg(null);
  startTransition(async () => {
  const itemsToSave: {
  tenant_id: string;
  bed_id: string;
+ floor_id: string;
+ building_id: string;
  status: AttendanceStatus;
  }[] = [];
 
@@ -185,6 +304,8 @@ export function AttendanceSheet({
  itemsToSave.push({
  tenant_id: entry.tenant_id,
  bed_id: bed.bed_id,
+ floor_id: bed.floor_id,
+ building_id: bed.building_id,
  status: entry.status,
  });
  }
@@ -192,14 +313,17 @@ export function AttendanceSheet({
  });
  });
 
- await saveAttendanceAction(itemsToSave, selectedDate);
+ const res = await saveAttendanceAction(itemsToSave, selectedDate);
+ if (res && "error" in res && res.error) {
+ setSaveErrorMsg(res.error);
+ return;
+ }
  router.refresh();
- setSaveSuccessMsg(
-   selectedDate === fallbackToday
-     ? "Today's attendance saved & synced live to all Tenant apps!"
-     : `Attendance for ${formatDeterministicDate(`${selectedDate}T12:00:00Z`)} saved & synced!`
+ showSuccessToast(
+ selectedDate === fallbackToday
+ ? "Today's attendance saved & synced live to all Tenant apps!"
+ : `Attendance for ${formatDeterministicDate(`${selectedDate}T12:00:00Z`)} saved & synced!`
  );
- setTimeout(() => setSaveSuccessMsg(null), 4000);
  });
  };
 
@@ -384,8 +508,13 @@ export function AttendanceSheet({
  >
  <div className="flex items-center justify-between">
  <div>
- <div className="text-xs font-extrabold text-slate-900">
- {bed.tenant_name}
+ <div className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+ <span>{bed.tenant_name}</span>
+ {savingBedIds[bed.bed_id] && (
+ <span className="text-[9px] font-bold text-indigo-600 animate-pulse">
+ Syncing...
+ </span>
+ )}
  </div>
  <div className="text-[10px] text-slate-400">
  Room {bed.room_number} • {bed.bed_name}
@@ -408,7 +537,7 @@ export function AttendanceSheet({
  <div className="grid grid-cols-4 gap-1">
  <button
  type="button"
- onClick={() => handleStatusChange(bed.bed_id, bed.tenant_id, "present")}
+ onClick={() => handleStatusChange(bed, "present")}
  className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
  st === "present"
  ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
@@ -420,7 +549,7 @@ export function AttendanceSheet({
 
  <button
  type="button"
- onClick={() => handleStatusChange(bed.bed_id, bed.tenant_id, "absent")}
+ onClick={() => handleStatusChange(bed, "absent")}
  className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
  st === "absent"
  ? "bg-rose-600 text-white border-rose-600 shadow-xs"
@@ -432,7 +561,7 @@ export function AttendanceSheet({
 
  <button
  type="button"
- onClick={() => handleStatusChange(bed.bed_id, bed.tenant_id, "day_pass")}
+ onClick={() => handleStatusChange(bed, "day_pass")}
  className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
  st === "day_pass"
  ? "bg-amber-500 text-slate-950 border-amber-500 shadow-xs"
@@ -444,7 +573,7 @@ export function AttendanceSheet({
 
  <button
  type="button"
- onClick={() => handleStatusChange(bed.bed_id, bed.tenant_id, "night_pass")}
+ onClick={() => handleStatusChange(bed, "night_pass")}
  className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
  st === "night_pass"
  ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
@@ -466,6 +595,14 @@ export function AttendanceSheet({
  </div>
  ))}
  </div>
+
+ {/* Error Toast */}
+ {saveErrorMsg && (
+ <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2 shadow-sm">
+ <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+ <span>{saveErrorMsg}</span>
+ </div>
+ )}
 
  {/* Save Success Toast */}
  {saveSuccessMsg && (

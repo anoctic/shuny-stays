@@ -36,7 +36,7 @@ export default async function TenantDashboardPage() {
  ] = await Promise.all([
  getActiveBroadcastsForRole("tenant"),
  getPassesForTenant(lookupId),
- getTenantAttendanceStatus(session.id, session.phone),
+ getTenantAttendanceStatus(lookupId, session.phone),
  getPgById(targetPgId),
  getMessMenu(),
  getTenantDinnerPoll(session.id),

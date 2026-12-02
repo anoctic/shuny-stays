@@ -341,18 +341,43 @@ export async function saveAttendanceLogs(
     }
 
     const tenantIds = Array.from(new Set(validItems.map((i) => i.tenant_id)));
-    const { data: tenantRows } = await (admin.from("tenants" as any) as any)
-      .select("id, pg_id, building_id, bed_id, beds(floor_id)")
+    const { data: tenantRows, error: tenantLookupError } = await (
+      admin.from("tenants" as any) as any
+    )
+      .select("id, pg_id, building_id, room_id, bed_id, rooms(floor_id)")
       .in("id", tenantIds);
+
+    if (tenantLookupError) {
+      console.error("saveAttendanceLogs tenant lookup error:", tenantLookupError);
+    }
+
+    const bedIds = Array.from(
+      new Set(validItems.map((i) => i.bed_id).filter((id): id is string => Boolean(id)))
+    );
+    const bedMetaMap = new Map<string, { pg_id?: string; building_id?: string; floor_id?: string }>();
+    if (bedIds.length > 0) {
+      const { data: bedRows } = await (admin.from("beds" as any) as any)
+        .select("id, pg_id, building_id, room_id, rooms(floor_id)")
+        .in("id", bedIds);
+      (bedRows || []).forEach((b: any) => {
+        const rmObj = Array.isArray(b.rooms) ? b.rooms[0] : b.rooms;
+        bedMetaMap.set(b.id, {
+          pg_id: b.pg_id || undefined,
+          building_id: b.building_id || undefined,
+          floor_id: rmObj?.floor_id || undefined,
+        });
+      });
+    }
 
     const tenantMetaMap = new Map<string, any>();
     (tenantRows || []).forEach((t: any) => {
-      const bedObj = Array.isArray(t.beds) ? t.beds[0] : t.beds;
+      const roomObj = Array.isArray(t.rooms) ? t.rooms[0] : t.rooms;
+      const bedMeta = t.bed_id ? bedMetaMap.get(t.bed_id) : undefined;
       tenantMetaMap.set(t.id, {
-        pg_id: t.pg_id,
-        building_id: t.building_id,
-        bed_id: t.bed_id,
-        floor_id: bedObj?.floor_id || null,
+        pg_id: t.pg_id || bedMeta?.pg_id || null,
+        building_id: t.building_id || bedMeta?.building_id || null,
+        bed_id: t.bed_id || null,
+        floor_id: roomObj?.floor_id || bedMeta?.floor_id || null,
       });
     });
 
@@ -360,10 +385,11 @@ export async function saveAttendanceLogs(
     const records = validItems
       .map((i) => {
         const meta = tenantMetaMap.get(i.tenant_id);
-        const pgId = i.pg_id || meta?.pg_id;
-        const buildingId = i.building_id || meta?.building_id;
+        const bedMeta = i.bed_id ? bedMetaMap.get(i.bed_id) : undefined;
+        const pgId = i.pg_id || meta?.pg_id || bedMeta?.pg_id;
+        const buildingId = i.building_id || meta?.building_id || bedMeta?.building_id;
         const bedId = i.bed_id || meta?.bed_id;
-        const floorId = i.floor_id || meta?.floor_id;
+        const floorId = i.floor_id || meta?.floor_id || bedMeta?.floor_id;
         if (!pgId || !buildingId || !bedId || !floorId) return null;
 
         return {
@@ -378,17 +404,33 @@ export async function saveAttendanceLogs(
           updated_at: nowIso,
         };
       })
-      .filter(Boolean);
+      .filter((r): r is NonNullable<typeof r> => Boolean(r));
 
-    if (records.length > 0) {
-      const { error } = await (admin.from("pg_attendance_logs" as any) as any).upsert(
-        records,
+    if (records.length === 0) {
+      return {
+        success: false,
+        count: 0,
+        error: "Could not resolve PG/building/floor metadata for selected resident(s).",
+      };
+    }
+
+    let { error } = await (admin.from("pg_attendance_logs" as any) as any).upsert(
+      records,
+      { onConflict: "tenant_id,attendance_date" }
+    );
+
+    if (error && safeMarkedBy && /marked_by|foreign key/i.test(error.message || "")) {
+      const fallbackRecords = records.map((r) => ({ ...r, marked_by: null }));
+      const retry = await (admin.from("pg_attendance_logs" as any) as any).upsert(
+        fallbackRecords,
         { onConflict: "tenant_id,attendance_date" }
       );
-      if (error) {
-        console.error("saveAttendanceLogs upsert error:", error);
-        return { success: false, count: 0, error: error.message };
-      }
+      error = retry.error;
+    }
+
+    if (error) {
+      console.error("saveAttendanceLogs upsert error:", error);
+      return { success: false, count: 0, error: error.message };
     }
 
     return { success: true, count: records.length };
@@ -439,6 +481,7 @@ export async function getTenantAttendanceStatus(
       .select("id, user_id, pg_id, check_in_date, created_at, is_active")
       .or(`id.eq.${tenantOrUserId},user_id.eq.${tenantOrUserId}`)
       .order("is_active", { ascending: false })
+      .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
 
@@ -451,6 +494,7 @@ export async function getTenantAttendanceStatus(
           .select("id, user_id, pg_id, check_in_date, created_at, is_active")
           .ilike("phone", `%${clean}`)
           .order("is_active", { ascending: false })
+          .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
         tenantRec = byPhone;

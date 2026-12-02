@@ -171,11 +171,22 @@ test.describe("Quick Gate Register (Localhost E2E & Role Isolation)", () => {
       timeout: 10_000,
     });
 
-    // Check Owner Attendance History on /dashboard/attendance
+    // Check Owner Attendance instant auto-save + History on /dashboard/attendance
     await ownerPage.goto(`${baseUrl}/dashboard/attendance`, { waitUntil: "networkidle", timeout: 45_000 });
     await expect(ownerPage.locator('input[aria-label="Select Attendance History Date"]')).toBeVisible({
       timeout: 10_000,
     });
+    const firstAbsentBtn = ownerPage.locator("button", { hasText: /^Absent$/ }).first();
+    if (await firstAbsentBtn.isVisible().catch(() => false)) {
+      await firstAbsentBtn.click();
+      await expect(ownerPage.locator("text=synced live!")).toBeVisible({ timeout: 10_000 });
+      await ownerPage.waitForTimeout(3500);
+      await ownerPage.reload({ waitUntil: "networkidle", timeout: 45_000 });
+      await expect(ownerPage.locator("text=/[1-9]\\d* Absent/")).toBeVisible({ timeout: 10_000 });
+      // Restore first bed back to Present so demo state stays clean
+      await ownerPage.locator("button", { hasText: /^Present$/ }).first().click();
+      await expect(ownerPage.locator("text=synced live!")).toBeVisible({ timeout: 10_000 });
+    }
     await ownerPage.locator("button", { hasText: "Yesterday" }).click();
     await expect(ownerPage.locator("text=Attendance History")).toBeVisible({ timeout: 10_000 });
 

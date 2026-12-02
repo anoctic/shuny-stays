@@ -44,6 +44,7 @@ import {
  submitTenantKycAction,
  updateTenantProfilePhotoAction,
 } from "@/app/actions/rooms-and-ops";
+import { getMyLiveAttendanceAction } from "@/app/actions/attendance";
 
 interface TenantHomeExplorerProps {
  session: {
@@ -162,21 +163,49 @@ export function TenantHomeExplorer({
 }: TenantHomeExplorerProps) {
   const [isQuickGateScannerOpen, setIsQuickGateScannerOpen] = useState(false);
  const router = useRouter();
- useRealtimeSync([
- "tenants",
- "rent_payments",
- "security_deposits",
- "gate_passes",
- "quick_gate_logs",
- "pgs",
- "meal_polls",
- "meal_poll_responses",
- "complaints",
- "rooms",
- "floors",
- "buildings",
- "pg_attendance_logs",
- ]);
+ const [liveAttendance, setLiveAttendance] = useState(attendance);
+
+ useEffect(() => {
+   setLiveAttendance(attendance);
+ }, [attendance]);
+
+ const refreshLiveAttendance = async () => {
+   try {
+     const res = await getMyLiveAttendanceAction(tenantRecordId || session.id);
+     if (res && "attendance" in res && res.attendance) {
+       setLiveAttendance(res.attendance);
+     }
+   } catch {}
+ };
+
+ useRealtimeSync(
+   [
+     "tenants",
+     "rent_payments",
+     "security_deposits",
+     "gate_passes",
+     "quick_gate_logs",
+     "pgs",
+     "meal_polls",
+     "meal_poll_responses",
+     "complaints",
+     "rooms",
+     "floors",
+     "buildings",
+     "pg_attendance_logs",
+   ],
+   undefined,
+   refreshLiveAttendance
+ );
+
+ useEffect(() => {
+   const timer = setInterval(() => {
+     if (typeof document !== "undefined" && document.visibilityState === "visible") {
+       refreshLiveAttendance();
+     }
+   }, 8000);
+   return () => clearInterval(timer);
+ }, [tenantRecordId, session.id]);
 
  const [isIdQrModalOpen, setIsIdQrModalOpen] = useState(false);
  const [copiedIdLink, setCopiedIdLink] = useState(false);
@@ -339,7 +368,7 @@ export function TenantHomeExplorer({
  absent: { label: "Absent ❌", cls: "bg-rose-50 text-rose-700 border-rose-200" },
  day_pass: { label: "On Day Pass 🟡", cls: "bg-amber-50 text-amber-700 border-amber-200" },
  night_pass: { label: "On Night Pass 🟢", cls: "bg-indigo-50 text-indigo-700 border-indigo-200" },
- }[attendance.todayStatus] || { label: "Present ✅", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+ }[liveAttendance.todayStatus] || { label: "Present ✅", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
 
  return (
  <div
@@ -664,10 +693,10 @@ export function TenantHomeExplorer({
  Today&apos;s Live Attendance
  </div>
  <div className="text-[10px] text-slate-500 mt-0.5">
- {attendance.isTodayMarked
- ? `Updated ${formatDeterministicIstTime(attendance.markedAt)}`
+ {liveAttendance.isTodayMarked
+ ? `Updated ${formatDeterministicIstTime(liveAttendance.markedAt)}`
  : "Roll Call Pending Today"}{" "}
- • {attendance.markedBy}
+ • {liveAttendance.markedBy}
  </div>
  </div>
  <span className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${attBadge.cls}`}>
@@ -681,11 +710,11 @@ export function TenantHomeExplorer({
  className="w-full pt-2 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-extrabold text-indigo-600"
  >
  <span>
- Attendance Since {attendance.formattedJoiningDate || joinDate || "Joining"}:{" "}
- {attendance.percentage ?? 100}%
- {(attendance.markedDaysCount ?? 0) > 0
- ? ` (${(attendance.presentCount ?? 0) + (attendance.passCount ?? 0)}/${attendance.markedDaysCount} Marked)`
- : ` (${attendance.totalDaysSinceJoin ?? attendance.history.length} Days)`}
+ Attendance Since {liveAttendance.formattedJoiningDate || joinDate || "Joining"}:{" "}
+ {liveAttendance.percentage ?? 100}%
+ {(liveAttendance.markedDaysCount ?? 0) > 0
+ ? ` (${(liveAttendance.presentCount ?? 0) + (liveAttendance.passCount ?? 0)}/${liveAttendance.markedDaysCount} Marked)`
+ : ` (${liveAttendance.totalDaysSinceJoin ?? liveAttendance.history.length} Days)`}
  </span>
  <span className="flex items-center gap-0.5 shrink-0 ml-2">
  {showHistory ? "Hide ▲" : "View History ▼"}
@@ -708,13 +737,13 @@ export function TenantHomeExplorer({
  <span className="w-2 h-2 rounded-xs bg-slate-300" /> Not Marked
  </span>
  </div>
- {attendance.history.length === 0 ? (
+ {liveAttendance.history.length === 0 ? (
  <p className="text-[11px] text-slate-400 font-medium">
- Attendance tracking starts from your joining date ({attendance.formattedJoiningDate || joinDate}).
+ Attendance tracking starts from your joining date ({liveAttendance.formattedJoiningDate || joinDate}).
  </p>
  ) : (
  <div className="grid grid-cols-5 sm:grid-cols-7 gap-1.5 text-center text-[9.5px] font-extrabold">
- {attendance.history.map((h) => {
+ {liveAttendance.history.map((h) => {
  const isAbs = h.status === "absent";
  const isPass = h.status === "day_pass" || h.status === "night_pass";
  const isUnmarked = h.status === "unmarked";
