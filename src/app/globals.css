@@ -362,7 +362,14 @@ button, a, [role="button"], input, select, textarea {
 }
 
 [data-ui-theme="aeroglass"] .bg-slate-900.text-white {
-  background-color: #131A2B;
+  background-color: var(--brand-soft);
+  color: var(--brand-deep);
+  border-bottom: 1px solid rgba(var(--brand-rgb), 0.16);
+}
+
+[data-ui-theme="aeroglass"] .bg-slate-900.text-white .text-slate-300,
+[data-ui-theme="aeroglass"] .bg-slate-900.text-white .text-slate-400 {
+  color: var(--brand-primary);
 }
 
 [data-ui-theme="aeroglass"] button.rounded-xl,
