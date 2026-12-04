@@ -350,6 +350,12 @@ button, a, [role="button"], input, select, textarea {
   background-color: #F6F7FB !important;
 }
 
+@media (max-width: 1023px) {
+  [data-ui-theme="aeroglass"] .aeroglass-shell-frame {
+    max-width: 440px;
+  }
+}
+
 [data-ui-theme="aeroglass"] .bg-white.rounded-2xl,
 [data-ui-theme="aeroglass"] .bg-white.rounded-xl {
   border-radius: 20px;

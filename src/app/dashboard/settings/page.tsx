@@ -9,6 +9,7 @@ import { getAllBuildings } from "@/lib/data/rooms";
 import { getPgById } from "@/lib/data/pgs";
 import { AccountSecurityCard } from "@/components/settings/AccountSecurityCard";
 import { PgWifiAndTemplatesCard } from "@/components/settings/PgWifiAndTemplatesCard";
+import { OwnerBrandThemeCard } from "@/components/settings/OwnerBrandThemeCard";
 
 export default async function DashboardSettingsPage() {
  const session = await getCurrentUserSession();
@@ -48,6 +49,13 @@ export default async function DashboardSettingsPage() {
  role={session.role}
  currentEmail={session.email}
  currentPhone={session.phone}
+ />
+
+ {/* White-Label Brand Presets (7 presets) */}
+ <OwnerBrandThemeCard
+ pgId={dbPg?.id || session.pg_id || ""}
+ initialColor={dbPg?.primary_color}
+ canEdit={canEditTemplates}
  />
 
  {/* Floor-Wise Wi-Fi Credentials & Custom WhatsApp Message Templates */}
