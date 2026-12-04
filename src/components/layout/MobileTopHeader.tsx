@@ -26,27 +26,26 @@ export function MobileTopHeader({
  broadcasts = [],
 }: MobileTopHeaderProps) {
 
- // Fintech Indigo Exact Badge Styling from Blueprint
  const roleBadgeConfig = {
  super_admin: {
  label: "Super Admin",
- className: "bg-indigo-500/15 text-indigo-700 border border-indigo-500/30",
- dot: "bg-indigo-600",
+ className: "bg-[#131A2B] text-white border border-[#131A2B]",
+ dot: "bg-[#818CF8]",
  },
  owner: {
  label: "PG Owner",
- className: "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30",
- dot: "bg-emerald-600",
+ className: "bg-[var(--brand-soft)] text-[var(--brand-deep)] border border-[rgba(var(--brand-rgb),0.28)]",
+ dot: "bg-[var(--brand-primary)]",
  },
  admin: {
  label: "Warden / Admin",
- className: "bg-amber-500/20 text-amber-800 border border-amber-500/40",
- dot: "bg-amber-600",
+ className: "bg-amber-500/20 text-[#B45309] border border-amber-500/40",
+ dot: "bg-[#B45309]",
  },
  tenant: {
  label: "Tenant",
- className: "bg-indigo-500/15 text-indigo-700 border border-indigo-500/30",
- dot: "bg-indigo-600",
+ className: "bg-[var(--brand-soft)] text-[var(--brand-deep)] border border-[rgba(var(--brand-rgb),0.28)]",
+ dot: "bg-[var(--brand-primary)]",
  },
  };
 
@@ -69,7 +68,7 @@ export function MobileTopHeader({
  <div className="flex items-center gap-2 min-w-0">
  {role === "owner" && (
  pgName ? (
- <div className="w-8 h-8 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+ <div className="w-8 h-8 rounded-[12px] bg-[var(--brand-deep)] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
  {pgName.slice(0, 2).toUpperCase()}
  </div>
  ) : (
@@ -77,12 +76,12 @@ export function MobileTopHeader({
  )
  )}
  {role === "admin" && (
- <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+ <div className="w-8 h-8 rounded-[12px] bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
  {initials}
  </div>
  )}
  {role === "tenant" && (
- <div className="w-8 h-8 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+ <div className="w-8 h-8 rounded-[12px] bg-[var(--brand-deep)] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
  {pgName ? pgName.slice(0, 2).toUpperCase() : "PG"}
  </div>
  )}
@@ -138,15 +137,15 @@ export function MobileTopHeader({
  : "/dashboard/settings"
  }
  title="Account & Login Security Settings"
- className="p-1.5 text-slate-600 hover:text-indigo-600 rounded-full apple-liquid-glass-pill transition-all cursor-pointer flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600"
+ className="p-1.5 text-slate-600 hover:text-indigo-600 rounded-full apple-liquid-glass-pill transition-all cursor-pointer hidden sm:flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600"
  >
  <KeyRound className="w-3.5 h-3.5" />
  </Link>
 
- {/* Current Logged-In Role Pill (Read-only) */}
+ {/* Current Logged-In Role Pill (Hidden on narrow mobile to prevent header text truncation) */}
  <span
  title={`Current Role: ${badge.label}`}
- className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold shadow-xs apple-liquid-glass-pill ${badge.className}`}
+ className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold shadow-xs apple-liquid-glass-pill ${badge.className}`}
  >
  <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
  <span>{badge.label}</span>
