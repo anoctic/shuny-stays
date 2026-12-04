@@ -5,10 +5,15 @@ export const revalidate = 0;
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, KeyRound } from "lucide-react";
 import { getCurrentUserSession } from "@/lib/auth/session";
+import { getPlatformBillingSettings } from "@/lib/data/billing-settings";
 import { AccountSecurityCard } from "@/components/settings/AccountSecurityCard";
+import { GlobalThemeSwitcherCard } from "@/components/super-admin/GlobalThemeSwitcherCard";
 
 export default async function SuperAdminSettingsPage() {
- const session = await getCurrentUserSession();
+ const [session, billingSettings] = await Promise.all([
+ getCurrentUserSession(),
+ getPlatformBillingSettings(),
+ ]);
 
  return (
  <div className="space-y-4 max-w-2xl mx-auto pb-8">
@@ -32,6 +37,9 @@ export default async function SuperAdminSettingsPage() {
  </div>
  </div>
  </div>
+
+ {/* Global UI Theme Switcher */}
+ <GlobalThemeSwitcherCard initialTheme={billingSettings.ui_theme || "classic"} />
 
  {/* Account Security Card Component */}
  <AccountSecurityCard
