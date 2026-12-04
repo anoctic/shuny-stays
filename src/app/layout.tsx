@@ -7,6 +7,8 @@ import { UiThemeProvider } from "@/components/theme/UiThemeProvider";
 import { getPlatformBillingSettings, GlobalUiTheme } from "@/lib/data/billing-settings";
 
 export const runtime = "edge";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const plusJakartaSans = Plus_Jakarta_Sans({
  variable: "--font-plus-jakarta",
