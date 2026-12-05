@@ -22,6 +22,7 @@ import {
   UtensilsCrossed,
   Camera,
   Users,
+  Settings,
   LucideIcon,
 } from "lucide-react";
 import { UserRole } from "@/types/schema.types";
@@ -248,6 +249,13 @@ function MobileBottomNavInner({
       icon: IdCard,
       isActive: pathname.startsWith("/tenant/passes"),
     },
+    {
+      id: "settings",
+      label: "Settings",
+      href: "/tenant/settings",
+      icon: Settings,
+      isActive: pathname.startsWith("/tenant/settings"),
+    },
   ];
 
   const superAdminTabs: NavTab[] = [
@@ -340,8 +348,8 @@ function MobileBottomNavInner({
                     icon: Camera,
                     isActive: isGateScannerOpen,
                   } as NavTab,
-                  tenantTabs[2],
                   tenantTabs[3],
+                  tenantTabs[4],
                 ]
               : tabs
             ).map((tab) => {

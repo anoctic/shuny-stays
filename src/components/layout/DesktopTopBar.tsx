@@ -141,17 +141,24 @@ export function DesktopTopBar({
  <KeyRound className="w-4 h-4" />
  </Link>
 
- {/* Current Logged-In Role Badge (Read-only) */}
- <div
- title={`Current Role: ${badge.label}`}
+ {/* Current Logged-In Role Badge (Opens Settings) */}
+ <Link
+ href={
+ role === "super_admin"
+ ? "/super-admin?tab=settings"
+ : role === "tenant"
+ ? "/tenant/settings"
+ : "/dashboard/settings"
+ }
+ title={`Open ${badge.label} Settings`}
  className={cn(
-        "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-black shadow-xs apple-liquid-glass-pill",
+        "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-black shadow-xs apple-liquid-glass-pill hover:opacity-90 transition cursor-pointer",
         badge.className
       )}
  >
  <span className={`w-2 h-2 rounded-full ${badge.dot}`} />
  <span>{badge.label}</span>
- </div>
+ </Link>
 
  {/* Tenant Emergency Call Hotline */}
  {role === "tenant" && (

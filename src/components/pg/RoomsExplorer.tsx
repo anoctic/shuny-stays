@@ -283,21 +283,13 @@ export function RoomsExplorer({
  <div className="lg:grid lg:grid-cols-12 lg:gap-6 items-start">
  {/* Left: Property Explorer & Room Grid */}
  <div className={activeProfileBed ? "space-y-4 lg:col-span-8" : "space-y-4 lg:col-span-12"}>
- {/* 0. Sunrise PG Header Row: Title + Bulk Setup (80+) + Edit Layout */}
+ {/* 0. Sunrise PG Header Row: Title + Edit Layout */}
  <div className="flex items-center justify-between gap-2">
  <h1 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
  Rooms &amp; Beds
  </h1>
  {isOwner && (
  <div className="flex items-center gap-2 shrink-0">
- <button
- type="button"
- onClick={() => setIsCsvImportOpen(true)}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition cursor-pointer"
- >
- <LayoutGrid className="w-3.5 h-3.5 text-[#1D5CE6]" />
- <span>Bulk Setup (80+)</span>
- </button>
  <button
  type="button"
  onClick={() => setIsEditLayout((prev) => !prev)}

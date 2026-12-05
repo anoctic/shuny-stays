@@ -112,7 +112,7 @@ export function NotificationCenter({
  onClick={() => setIsOpen(false)}
  />
 
- <div className="absolute right-3.5 top-full mt-2 w-[calc(100%-28px)] max-w-sm sm:max-w-md bg-white border border-slate-200 rounded-2xl p-4 shadow-2xl z-[80] animate-in fade-in zoom-in-95 origin-top-right text-slate-900">
+ <div className="fixed top-14 right-3 sm:right-6 w-[calc(100vw-24px)] max-w-sm sm:max-w-md bg-white border border-slate-200 rounded-2xl p-4 shadow-2xl z-[110] animate-in fade-in zoom-in-95 origin-top-right text-slate-900">
  {/* Header */}
  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
  <div className="flex items-center gap-2">

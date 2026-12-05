@@ -26,14 +26,15 @@ export function BuildingSwitcher({ buildings, activeBuildingId }: BuildingSwitch
 
  return (
  <div className="relative">
- {/* Trigger Button styled with Apple Liquid Glass capsule pill */}
+ {/* Trigger Button */}
  <button
+ type="button"
  onClick={() => setIsOpen(!isOpen)}
  disabled={isPending}
- className="flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-liquid-glass-pill text-[11px] font-bold text-slate-800 transition-all shadow-xs max-w-[170px] cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600"
+ className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-slate-200/80 text-[11.5px] font-semibold text-[#0F172A] transition-all max-w-[165px] cursor-pointer"
  aria-label="Switch PG Building Scope"
  >
- <Building2 className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
+ <Building2 className="w-3.5 h-3.5 text-[#1D5CE6] shrink-0" />
  <span className="truncate">{activeLabel}</span>
  <ChevronDown
  className={`w-3.5 h-3.5 text-[#64748B] shrink-0 transition-transform duration-200 ${
@@ -45,14 +46,14 @@ export function BuildingSwitcher({ buildings, activeBuildingId }: BuildingSwitch
  {/* Backdrop overlay */}
  {isOpen && (
  <div
- className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[1px]"
+ className="fixed inset-0 z-[95] bg-black/25 backdrop-blur-[1px]"
  onClick={() => setIsOpen(false)}
  />
  )}
 
- {/* Dropdown Menu */}
+ {/* Dropdown Menu (fixed so it never clips inside sticky headers) */}
  {isOpen && (
- <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 z-50 animate-fade-in">
+ <div className="fixed top-14 left-3 right-3 sm:left-auto sm:right-6 sm:w-64 max-w-xs bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 z-[110] animate-fade-in">
  <div className="px-2.5 py-1.5 text-[10px] font-extrabold text-[#64748B] uppercase tracking-wider">
  Scope View
  </div>

@@ -60,11 +60,18 @@ export function MobileTopHeader({
  .toUpperCase()
  : "U";
 
+ const settingsHref =
+ role === "super_admin"
+ ? "/super-admin?tab=settings"
+ : role === "tenant"
+ ? "/tenant/settings"
+ : "/dashboard/settings";
+
  return (
- <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-3 sm:px-4 py-2.5 transition-colors lg:hidden select-none w-full overflow-x-hidden">
+ <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-3 sm:px-4 py-2.5 transition-colors lg:hidden select-none w-full">
  <div className="flex items-center justify-between gap-2 min-w-0">
  {/* Left: 40x40px rounded-xl brand monogram + PG Name & Building Switcher */}
- <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+ <div className="flex items-center gap-2 min-w-0 flex-1">
  {role === "super_admin" ? (
  <ShunyStaysEmblem className="w-9 h-9 shrink-0" />
  ) : (
@@ -95,7 +102,7 @@ export function MobileTopHeader({
  )}
  </div>
  {(role === "owner" || role === "admin") && buildings.length > 0 ? (
- <div className="mt-0.5 max-w-full overflow-hidden">
+ <div className="mt-0.5 max-w-full">
  <BuildingSwitcher buildings={buildings} activeBuildingId={activeBuildingId} />
  </div>
  ) : (
@@ -108,30 +115,25 @@ export function MobileTopHeader({
  </div>
  </div>
 
- {/* Right: Notification Bell / Key Access / Role Pill / Sign Out */}
+ {/* Right: Notification Bell / Key Access / Role Pill (Opens Settings) / Sign Out */}
  <div className="flex items-center gap-1 shrink-0">
  <NotificationCenter broadcasts={broadcasts} userRole={role} />
 
  <Link
- href={
- role === "super_admin"
- ? "/super-admin?tab=settings"
- : role === "tenant"
- ? "/tenant/settings"
- : "/dashboard/settings"
- }
- title="Staff Access & Security Settings"
+ href={settingsHref}
+ title="Account & Property Settings"
  className="p-1.5 text-slate-500 hover:text-[#1D5CE6] hover:bg-[#F1F5F9] rounded-xl transition-colors cursor-pointer flex items-center justify-center"
  >
  <KeyRound className="w-4 h-4" />
  </Link>
 
- <span
- title={`Current Role: ${badge.label}`}
- className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap ${badge.className}`}
+ <Link
+ href={settingsHref}
+ title={`Open ${badge.label} Settings`}
+ className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap hover:opacity-90 transition cursor-pointer ${badge.className}`}
  >
  {badge.label}
- </span>
+ </Link>
 
  {role === "tenant" && (
  <a
