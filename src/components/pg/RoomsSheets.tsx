@@ -194,39 +194,44 @@ export function WalkInSheet({
  </div>
  </div>
 
+ <div className="p-3.5 rounded-[16px] bg-[#F8FAFC] border border-[rgba(226,232,240,0.75)] space-y-2.5">
+ <div className="text-[11px] font-bold uppercase tracking-wider text-[#4F46E5]">
+ Step 1 · Resident Identity
+ </div>
  <div>
- <label className="font-bold text-[#64748B] block mb-1">1. Tenant Full Name *</label>
+ <label className="font-bold text-[#64748B] block mb-1">Full Name *</label>
  <input
  name="name"
  type="text"
  required
  autoComplete="off"
  placeholder="e.g. Harshit"
- className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A] placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:border-indigo-500"
+ className="w-full px-3 py-2 rounded-[14px] bg-white border border-[rgba(226,232,240,0.9)] font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F46E5]"
  />
  </div>
  <div>
- <label className="font-bold text-[#64748B] block mb-1">2. Phone / WhatsApp (Login ID) *</label>
+ <label className="font-bold text-[#64748B] block mb-1">Mobile / WhatsApp (Login ID) *</label>
  <input
  name="phone"
  type="tel"
  required
  autoComplete="off"
  placeholder="e.g. 9867456788"
- className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A] placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:border-indigo-500"
+ className="w-full px-3 py-2 rounded-[14px] bg-white border border-[rgba(226,232,240,0.9)] font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F46E5] tabular-nums"
  />
- <p className="text-[10px] text-indigo-600 font-semibold mt-1">
- 🔑 Auto Login ID = Mobile No. • Password = FirstName@Last4Digits (e.g. Harshit@6788)
+ <p className="text-[10px] text-[#4F46E5] font-semibold mt-1">
+ 🔑 Auto Password = FirstName@Last4Digits (e.g. Harshit@6788)
  </p>
  </div>
  <div>
- <label className="font-bold text-[#64748B] block mb-1">3. Joining Date (Today&apos;s Date Auto-Selected)</label>
+ <label className="font-bold text-[#64748B] block mb-1">Joining Date</label>
  <input
  name="joinDate"
  type="date"
  defaultValue={getTodayISTDateString()}
- className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
+ className="w-full px-3 py-2 rounded-[14px] bg-white border border-[rgba(226,232,240,0.9)] font-semibold text-[#0F172A] focus:outline-none focus:border-[#4F46E5] tabular-nums"
  />
+ </div>
  </div>
 
  {/* Security Deposit Section */}

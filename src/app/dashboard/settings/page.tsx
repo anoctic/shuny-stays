@@ -7,13 +7,15 @@ import { ArrowLeft, Settings } from "lucide-react";
 import { getCurrentUserSession } from "@/lib/auth/session";
 import { getAllBuildings } from "@/lib/data/rooms";
 import { getPgById } from "@/lib/data/pgs";
+import { getAllBroadcasts } from "@/lib/data/broadcasts";
 import { OwnerSettingsShell } from "@/components/settings/OwnerSettingsShell";
 
 export default async function DashboardSettingsPage() {
  const session = await getCurrentUserSession();
- const [buildings, dbPg] = await Promise.all([
+ const [buildings, dbPg, broadcasts] = await Promise.all([
  getAllBuildings(),
  session.pg_id ? getPgById(session.pg_id) : Promise.resolve(null),
+ getAllBroadcasts(),
  ]);
  const canEditTemplates = session.role === "owner" || session.role === "super_admin";
 
@@ -45,9 +47,11 @@ export default async function DashboardSettingsPage() {
  fullName={session.full_name}
  pgId={dbPg?.id || session.pg_id || ""}
  pgName={dbPg?.name || session.pg_name || "Sunrise PG"}
+ primaryColor={dbPg?.primary_color}
  email={session.email}
  phone={session.phone}
  buildings={buildings}
+ broadcasts={broadcasts}
  initialWelcomeTemplate={dbPg?.welcome_message_template}
  initialCustomTemplate={dbPg?.custom_message_template}
  canEditTemplates={canEditTemplates}

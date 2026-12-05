@@ -19,6 +19,7 @@ import {
  Lock,
  Layers,
  ChevronRight,
+ MessageCircle,
 } from "lucide-react";
 import {
  BuildingItem,
@@ -144,9 +145,9 @@ export function LedgerExplorer({
 
  {/* 1. 2x2 Sunrise PG KPI Grid */}
  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
- <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="bg-white border border-[rgba(226,232,240,0.75)] rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
  <div className="text-[12px] font-medium text-[#64748B]">Rent Collected</div>
- <div className="text-[22px] font-bold text-[#0D9F61] tabular-nums mt-1 leading-tight">
+ <div className="text-[22px] font-bold text-[#059669] tabular-nums mt-1 leading-tight">
  ₹{rentCollectedTotal.toLocaleString("en-IN")}
  </div>
  <div className="text-[12px] font-medium text-[#64748B] mt-1 tabular-nums">
@@ -154,19 +155,19 @@ export function LedgerExplorer({
  </div>
  </div>
 
- <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="bg-white border border-[rgba(226,232,240,0.75)] rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
  <div className="text-[12px] font-medium text-[#64748B]">Staff Cash Handover</div>
- <div className="text-[22px] font-bold text-[#D97706] tabular-nums mt-1 leading-tight">
+ <div className="text-[22px] font-bold text-[#B45309] tabular-nums mt-1 leading-tight">
  ₹{pendingHandoverTotal.toLocaleString("en-IN")}
  </div>
- <div className="text-[12px] font-medium text-[#D97706] mt-1 tabular-nums">
+ <div className="text-[12px] font-medium text-[#B45309] mt-1 tabular-nums">
  {pendingHandovers.length} to confirm
  </div>
  </div>
 
- <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="bg-white border border-[rgba(226,232,240,0.75)] rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
  <div className="text-[12px] font-medium text-[#64748B]">Deposits Held</div>
- <div className="text-[22px] font-bold text-[#1D5CE6] tabular-nums mt-1 leading-tight">
+ <div className="text-[22px] font-bold text-[#4F46E5] tabular-nums mt-1 leading-tight">
  ₹{totalSecurityDeposits.toLocaleString("en-IN")}
  </div>
  <div className="text-[12px] font-medium text-[#64748B] mt-1">
@@ -174,7 +175,7 @@ export function LedgerExplorer({
  </div>
  </div>
 
- <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="bg-white border border-[rgba(226,232,240,0.75)] rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
  <div className="text-[12px] font-medium text-[#64748B]">Expected Total</div>
  <div className="text-[22px] font-bold text-[#0F172A] tabular-nums mt-1 leading-tight">
  ₹{expectedTotal.toLocaleString("en-IN")}
@@ -186,7 +187,7 @@ export function LedgerExplorer({
  </div>
 
  {/* Segmented Sub-tabs: Rent & Handovers vs Security Deposits */}
- <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#F1F5F9]">
+ <div className="grid grid-cols-2 gap-1 p-1 rounded-[16px] bg-[#F1F4F9]">
  <button
  type="button"
  onClick={() => setActiveTab("rent")}
@@ -291,14 +292,26 @@ export function LedgerExplorer({
  </div>
  </div>
 
- <div className="flex items-center gap-2.5 shrink-0">
- <span className="text-[15px] font-bold text-[#0F172A] tabular-nums">
+ <div className="flex items-center gap-1.5 shrink-0">
+ <span className="text-[15px] font-bold text-[#0F172A] tabular-nums mr-1">
  ₹{inv.amount.toLocaleString("en-IN")}
  </span>
 
+ <a
+ href={`https://wa.me/?text=${encodeURIComponent(
+ `🧾 *Rent Receipt*\nHi ${inv.tenantName},\nRoom: ${inv.room}\nAmount Paid: ₹${inv.amount.toLocaleString("en-IN")}\nInvoice: ${inv.id}\nDate: ${inv.collectedAt}\nThank you!`
+ )}`}
+ target="_blank"
+ rel="noopener noreferrer"
+ title="Send Invoice directly on WhatsApp"
+ className="p-2 rounded-[14px] bg-emerald-500/15 hover:bg-emerald-500/25 text-[#059669] transition cursor-pointer"
+ >
+ <MessageCircle className="w-4 h-4" />
+ </a>
+
  <RentReceiptModal
- pgName="Sunrise PG"
- primaryColor="#1D5CE6"
+ pgName="ShunyStays PG"
+ primaryColor="#4F46E5"
  tenantName={inv.tenantName}
  roomNumber={inv.room}
  invoiceNumber={inv.id}
@@ -308,7 +321,7 @@ export function LedgerExplorer({
  <button
  type="button"
  title="View Payment Receipt"
- className="p-2 rounded-xl bg-[#EEF4FF] hover:bg-blue-100 text-[#1D5CE6] transition cursor-pointer"
+ className="p-2 rounded-[14px] bg-[#EEF2FF] hover:bg-indigo-100 text-[#4F46E5] transition cursor-pointer"
  >
  <FileText className="w-4 h-4" />
  </button>

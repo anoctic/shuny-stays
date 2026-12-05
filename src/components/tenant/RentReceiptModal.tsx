@@ -10,6 +10,7 @@ import {
  Sparkles,
  Building2,
  ShieldCheck,
+ MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ interface RentReceiptModalProps {
  pgLogo?: string | null;
  primaryColor?: string;
  tenantName: string;
+ tenantPhone?: string | null;
  roomNumber: string;
  invoiceNumber?: string;
  amount: string;
@@ -30,6 +32,7 @@ export function RentReceiptModal({
  pgLogo,
  primaryColor = "#4F46E5",
  tenantName,
+ tenantPhone,
  roomNumber,
  invoiceNumber = "INV-2026-11-001",
  amount,
@@ -40,6 +43,22 @@ export function RentReceiptModal({
 
  const handlePrint = () => {
  window.print();
+ };
+
+ const handleSendWhatsApp = () => {
+ const msg = encodeURIComponent(
+ `🧾 *Rent Receipt — ${pgName}*\n\n` +
+ `Hi ${tenantName},\n` +
+ `Your rent payment receipt is confirmed!\n\n` +
+ `• *Room:* ${roomNumber}\n` +
+ `• *Invoice No:* ${invoiceNumber}\n` +
+ `• *Amount Paid:* ${amount}\n` +
+ `• *Date:* ${dueDate}\n\n` +
+ `Thank you for staying with ${pgName}!`
+ );
+ const digits = (tenantPhone || "").replace(/\D/g, "").slice(-10);
+ const waBase = digits.length === 10 ? `https://wa.me/91${digits}` : "https://wa.me/";
+ window.open(`${waBase}?text=${msg}`, "_blank", "noopener,noreferrer");
  };
 
  return (
@@ -68,14 +87,22 @@ export function RentReceiptModal({
  <Receipt className="w-4 h-4 text-indigo-600" />
  Official Rent Receipt
  </span>
- <div className="flex items-center gap-2">
+ <div className="flex items-center gap-1.5">
+ <button
+ type="button"
+ onClick={handleSendWhatsApp}
+ className="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+ >
+ <MessageCircle className="w-3 h-3" />
+ WhatsApp
+ </button>
  <button
  type="button"
  onClick={handlePrint}
- className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs"
+ className="px-2.5 py-1 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[11px] font-bold flex items-center gap-1 shadow-xs cursor-pointer"
  >
  <Printer className="w-3 h-3" />
- Print / Save PDF
+ Print / PDF
  </button>
  <button
  type="button"

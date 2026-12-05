@@ -306,21 +306,21 @@ export function RoomsExplorer({
  )}
  </div>
 
- {/* 1. Sunrise PG 2x2 KPI Grid (2 cols mobile, 4 cols desktop) */}
+ {/* 1. Light SaaS 2x2 KPI Grid (2 cols mobile, 4 cols desktop) */}
  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
  <button
  type="button"
  onClick={() => setActiveDirectoryFilter("none")}
- className={`text-left bg-white border rounded-2xl p-4 transition cursor-pointer ${
+ className={`text-left bg-white border rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition cursor-pointer ${
  activeDirectoryFilter === "none"
- ? "border-[#1D5CE6]/40 ring-1 ring-[#1D5CE6]/20"
- : "border-slate-200/80 hover:border-slate-300"
+ ? "border-[#4F46E5]/40 ring-1 ring-[#4F46E5]/20"
+ : "border-[rgba(226,232,240,0.75)] hover:border-slate-300"
  }`}
  >
  <div className="text-[12px] font-medium text-[#64748B]">
  Filled Beds
  </div>
- <div className="text-[22px] font-bold text-[#1D5CE6] tabular-nums mt-1 leading-tight">
+ <div className="text-[22px] font-bold text-[#4F46E5] tabular-nums mt-1 leading-tight">
  {occupiedBeds}/{totalBeds}
  </div>
  <div className="text-[12px] font-medium text-[#64748B] tabular-nums mt-1">
@@ -333,20 +333,20 @@ export function RoomsExplorer({
  onClick={() =>
  setActiveDirectoryFilter((prev) => (prev === "vacant" ? "none" : "vacant"))
  }
- className={`text-left bg-white border rounded-2xl p-4 transition cursor-pointer ${
+ className={`text-left bg-white border rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition cursor-pointer ${
  activeDirectoryFilter === "vacant"
- ? "border-[#0D9F61] ring-2 ring-[#0D9F61]/20 bg-[#ECFDF5]/40"
- : "border-slate-200/80 hover:border-[#0D9F61]/50"
+ ? "border-[#059669] ring-2 ring-[#059669]/20 bg-emerald-50/40"
+ : "border-[rgba(226,232,240,0.75)] hover:border-[#059669]/50"
  }`}
  >
  <div className="text-[12px] font-medium text-[#64748B] flex items-center justify-between">
  <span>Empty Beds</span>
- <BedDouble className="w-4 h-4 text-[#0D9F61]" />
+ <BedDouble className="w-4 h-4 text-[#059669]" />
  </div>
- <div className="text-[22px] font-bold text-[#0D9F61] tabular-nums mt-1 leading-tight">
+ <div className="text-[22px] font-bold text-[#059669] tabular-nums mt-1 leading-tight">
  {vacantBeds}
  </div>
- <div className="text-[12px] font-medium text-[#0D9F61] mt-1">
+ <div className="text-[12px] font-medium text-[#059669] mt-1">
  {activeDirectoryFilter === "vacant" ? "Showing empty ✓" : "Tap to show"}
  </div>
  </button>
@@ -354,12 +354,12 @@ export function RoomsExplorer({
  <button
  type="button"
  onClick={() => router.push("/dashboard/ledger")}
- className="text-left bg-white border border-slate-200/80 hover:border-[#0D9F61]/50 rounded-2xl p-4 transition cursor-pointer"
+ className="text-left bg-white border border-[rgba(226,232,240,0.75)] hover:border-[#059669]/50 rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition cursor-pointer"
  >
  <div className="text-[12px] font-medium text-[#64748B]">
  Rent Collected
  </div>
- <div className="text-[22px] font-bold text-[#0D9F61] tabular-nums mt-1 leading-tight">
+ <div className="text-[22px] font-bold text-[#059669] tabular-nums mt-1 leading-tight">
  ₹{collectedRent.toLocaleString("en-IN")}
  </div>
  <div className="text-[12px] font-medium text-[#64748B] mt-1">
@@ -372,19 +372,19 @@ export function RoomsExplorer({
  onClick={() =>
  setActiveDirectoryFilter((prev) => (prev === "expired" ? "none" : "expired"))
  }
- className={`text-left bg-white border rounded-2xl p-4 transition cursor-pointer ${
+ className={`text-left bg-white border rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition cursor-pointer ${
  activeDirectoryFilter === "expired"
- ? "border-[#DC2626] ring-2 ring-[#DC2626]/20 bg-[#FEF2F2]/40"
- : "border-slate-200/80 hover:border-[#DC2626]/40"
+ ? "border-[#E11D48] ring-2 ring-[#E11D48]/20 bg-rose-50/40"
+ : "border-[rgba(226,232,240,0.75)] hover:border-[#E11D48]/40"
  }`}
  >
  <div className="text-[12px] font-medium text-[#64748B]">
  Pending Rent
  </div>
- <div className="text-[22px] font-bold text-[#DC2626] tabular-nums mt-1 leading-tight">
+ <div className="text-[22px] font-bold text-[#E11D48] tabular-nums mt-1 leading-tight">
  ₹{pendingRent.toLocaleString("en-IN")}
  </div>
- <div className="text-[12px] font-medium text-[#DC2626] tabular-nums mt-1">
+ <div className="text-[12px] font-medium text-[#E11D48] tabular-nums mt-1">
  {pendingResidentsCount} residents
  </div>
  </button>
@@ -913,11 +913,11 @@ export function RoomsExplorer({
  </div>
  </div>
 
- {/* Active Floor Grouped Room Card (white rounded-2xl with divide-y divide-slate-100) */}
+ {/* Active Floor Individual Room Cards (Clearly Differentiated Per Room on Same Floor) */}
  {activeFloor ? (
- <div className="bg-white border border-slate-200/80 rounded-2xl divide-y divide-slate-100 overflow-hidden">
+ <div className="space-y-2.5">
  {isOwner && isEditLayout && (
- <div className="px-4 py-2.5 bg-slate-50/70 flex items-center justify-between gap-2">
+ <div className="px-4 py-2.5 rounded-[16px] bg-white border border-[rgba(226,232,240,0.75)] flex items-center justify-between gap-2">
  <span className="text-[12px] font-semibold text-slate-600">
  {activeFloor.name} ({activeFloor.rooms.length} Rooms)
  </span>
@@ -925,7 +925,7 @@ export function RoomsExplorer({
  <button
  type="button"
  onClick={() => setAddRoomTarget({ building, floorIdx })}
- className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EEF4FF] text-[#1D5CE6] text-xs font-semibold hover:bg-blue-100 transition cursor-pointer"
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px] bg-[#EEF2FF] text-[#4F46E5] text-xs font-semibold hover:bg-indigo-100 transition cursor-pointer"
  >
  <Plus className="w-3.5 h-3.5" />
  <span>Add Room</span>
@@ -934,7 +934,7 @@ export function RoomsExplorer({
  type="button"
  disabled={deletingId === activeFloor.id}
  onClick={() => handleDeleteFloor(activeFloor.id, activeFloor.name)}
- className="p-1.5 rounded-lg text-slate-400 hover:text-[#DC2626] hover:bg-[#FEF2F2] transition cursor-pointer"
+ className="p-1.5 rounded-[12px] text-slate-400 hover:text-[#E11D48] hover:bg-rose-50 transition cursor-pointer"
  title="Delete Floor"
  >
  <Trash2 className="w-3.5 h-3.5" />
@@ -944,20 +944,24 @@ export function RoomsExplorer({
  )}
 
  {activeFloor.rooms.length === 0 ? (
- <div className="p-6 text-center text-[13px] text-slate-500">
+ <div className="bg-white border border-[rgba(226,232,240,0.75)] rounded-[20px] p-6 text-center text-[13px] text-slate-500">
  No rooms on this floor yet.{isOwner ? " Click Edit Layout → Add Room to create rooms." : ""}
  </div>
  ) : (
- activeFloor.rooms.map((room) => {
+ <div className="space-y-2.5">
+ {activeFloor.rooms.map((room) => {
  const hasOccupiedBed = room.beds.some((b) => b.occupied);
  return (
- <div key={room.id} className="p-4">
+ <div
+ key={room.id}
+ className="bg-white border border-[rgba(226,232,240,0.75)] rounded-[20px] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
+ >
  <div className="flex items-center justify-between gap-2">
- <div className="flex items-baseline gap-2.5 flex-wrap">
- <span className="text-[16px] font-bold text-[#0F172A] leading-snug">
+ <div className="flex items-center gap-2.5 flex-wrap">
+ <span className="px-2.5 py-1 rounded-[10px] bg-[#EEF2FF] text-[#4338CA] text-[13px] font-bold">
  Room {room.number}
  </span>
- <span className="text-[13.5px] font-medium text-[#64748B] tabular-nums">
+ <span className="text-[13px] font-medium text-[#64748B] tabular-nums">
  {room.beds.length} Sharing · ₹{room.rent.toLocaleString("en-IN")}/bed
  </span>
  </div>
@@ -1078,7 +1082,8 @@ export function RoomsExplorer({
  </div>
  </div>
  );
- })
+ })}
+ </div>
  )}
  </div>
  ) : null}

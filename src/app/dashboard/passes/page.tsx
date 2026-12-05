@@ -5,8 +5,6 @@ import { getPassesForManagement } from "@/lib/data/gate-passes";
 import { getAllBroadcasts } from "@/lib/data/broadcasts";
 import { getPgQuickGateRegister } from "@/lib/data/quick-gate";
 import { GatePassCard } from "@/components/passes/GatePassCard";
-import { BroadcastCreatorModal } from "@/components/broadcasts/BroadcastCreatorModal";
-import { PassTemplateModal } from "@/components/passes/PassTemplateModal";
 import { OwnerQuickGateBoard } from "@/components/quick-gate/OwnerQuickGateBoard";
 import { RealtimeSyncSubscriber } from "@/components/common/RealtimeSyncSubscriber";
 
@@ -16,9 +14,8 @@ export const revalidate = 0;
 
 export default async function DashboardPassesPage() {
   const session = await getCurrentUserSession();
-  const [passes, broadcasts, quickGate] = await Promise.all([
+  const [passes, quickGate] = await Promise.all([
     getPassesForManagement({ pgId: session.pg_id || undefined }),
-    getAllBroadcasts(),
     session.pg_id ? getPgQuickGateRegister(session.pg_id) : Promise.resolve({ config: null, activeOut: [], todayLogs: [] }),
   ]);
 
@@ -41,11 +38,6 @@ export default async function DashboardPassesPage() {
               {session.role === "owner" ? "Owner 1-Tap Final Approvals" : "Warden Verification Desk"}
             </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <BroadcastCreatorModal initialBroadcasts={broadcasts} />
-          <PassTemplateModal pgId={session.pg_id} />
         </div>
       </div>
 

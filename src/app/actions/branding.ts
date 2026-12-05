@@ -426,3 +426,30 @@ export async function updateOwnerWifiAndTemplatesAction(payload: {
  return { error: err?.message || "Failed to save Wi-Fi & message templates." };
  }
 }
+
+/**
+ * Owner Action: Update own PG white-label primary brand color
+ */
+export async function updateOwnerBrandColorAction(pgId: string, primaryColor: string) {
+  const session = await getCurrentUserSession();
+  if (session.role !== "owner" && session.role !== "super_admin") {
+    return { error: "Unauthorized" };
+  }
+  const targetPgId = session.role === "super_admin" ? pgId : session.pg_id || pgId;
+  if (!targetPgId) return { error: "Missing PG ID" };
+
+  try {
+    const admin = createAdminClient();
+    const { error } = await (admin.from("pgs" as any) as any)
+      .update({ primary_color: primaryColor, updated_at: new Date().toISOString() })
+      .eq("id", targetPgId);
+
+    if (error) return { error: error.message };
+
+    revalidatePath("/dashboard/settings");
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (err: any) {
+    return { error: err?.message || "Failed to update brand color." };
+  }
+}

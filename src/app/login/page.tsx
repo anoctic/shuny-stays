@@ -160,7 +160,7 @@ export default function LoginPage() {
  <div className="text-left">
  <div className="text-sm font-black tracking-tight">
  <span className="text-[#0F172A]">Shuny</span>
- <span className="text-[#1D5CE6] ml-0.5">Stays</span>
+ <span className="text-[#4F46E5] ml-0.5">Stays</span>
  </div>
  <div className="text-[11px] font-semibold text-[#64748B]">
  Direct Sign-In Portal
@@ -204,7 +204,7 @@ export default function LoginPage() {
  value={loginId}
  onChange={(e) => setLoginId(e.target.value)}
  placeholder="e.g. 98765 43210 or name@domain.com"
- className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F1F5F9] border border-slate-200/80 font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#1D5CE6] focus:ring-1 focus:ring-[#1D5CE6] transition"
+ className="w-full pl-9 pr-3 py-2.5 rounded-[14px] bg-[#F1F4F9] border border-[rgba(226,232,240,0.75)] font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5] transition"
  />
  </div>
  <p className="text-[10px] text-slate-400 mt-1">
@@ -225,7 +225,7 @@ export default function LoginPage() {
  autoComplete="current-password"
  required
  placeholder="••••••••"
- className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-[#F1F5F9] border border-slate-200/80 font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#1D5CE6] focus:ring-1 focus:ring-[#1D5CE6] transition font-mono"
+ className="w-full pl-9 pr-10 py-2.5 rounded-[14px] bg-[#F1F4F9] border border-[rgba(226,232,240,0.75)] font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5] transition font-mono"
  />
  <button
  type="button"
@@ -250,7 +250,7 @@ export default function LoginPage() {
  name="remember"
  checked={rememberMe}
  onChange={(e) => setRememberMe(e.target.checked)}
- className="w-4 h-4 rounded text-[#1D5CE6] focus:ring-[#1D5CE6] border-slate-300 accent-[#1D5CE6] cursor-pointer"
+ className="w-4 h-4 rounded text-[#4F46E5] focus:ring-[#4F46E5] border-slate-300 accent-[#4F46E5] cursor-pointer"
  />
  <span className="text-[11.5px] font-semibold text-slate-600">Save login info</span>
  </label>
@@ -259,7 +259,7 @@ export default function LoginPage() {
  <button
  type="submit"
  disabled={isLoading}
- className="w-full py-3 rounded-xl bg-[#1D5CE6] hover:bg-[#1749B8] active:scale-[0.98] font-semibold text-[14px] text-white shadow-xs flex items-center justify-center gap-2 transition disabled:opacity-50 mt-1 cursor-pointer"
+ className="w-full py-3 rounded-[14px] bg-[#4F46E5] hover:bg-[#4338CA] active:scale-[0.98] font-semibold text-[14px] text-white shadow-xs flex items-center justify-center gap-2 transition disabled:opacity-50 mt-1 cursor-pointer"
  >
  {isLoading ? "Authenticating..." : "Sign In to Portal"}
  <ArrowRight className="w-4 h-4" />
@@ -271,7 +271,7 @@ export default function LoginPage() {
  {/* Subtle Brand Footer */}
  <div className="text-center pt-1">
  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/80 text-slate-500 text-[10.5px] font-semibold shadow-2xs">
- <span className="w-1.5 h-1.5 rounded-full bg-[#1D5CE6]" />
+ <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
  <span>
  Powered by <strong className="text-slate-900 font-extrabold">Shuny Stays Software</strong>
  </span>

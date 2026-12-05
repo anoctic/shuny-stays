@@ -26,24 +26,24 @@ export function MobileTopHeader({
  activeBuildingId,
  broadcasts = [],
 }: MobileTopHeaderProps) {
- const brandHex = primaryColor || "#1D5CE6";
+ const brandHex = primaryColor || "#4F46E5";
 
  const roleBadgeConfig = {
  super_admin: {
  label: "Super Admin",
- className: "bg-[#EEF4FF] text-[#1D5CE6]",
+ className: "bg-[#EEF2FF] text-[#4338CA]",
  },
  owner: {
  label: "PG Owner",
- className: "bg-[#EEF4FF] text-[#1D5CE6]",
+ className: "bg-[#EEF2FF] text-[#4338CA]",
  },
  admin: {
  label: "Warden",
- className: "bg-amber-50 text-[#B45309]",
+ className: "bg-amber-500/20 text-[#B45309]",
  },
  tenant: {
  label: "Resident",
- className: "bg-[#EEF4FF] text-[#1D5CE6]",
+ className: "bg-[#EEF2FF] text-[#4338CA]",
  },
  };
 
@@ -121,7 +121,7 @@ export function MobileTopHeader({
  <Link
  href={settingsHref}
  title="Account & Property Settings"
- className="p-1.5 text-slate-500 hover:text-[#1D5CE6] hover:bg-[#F1F5F9] rounded-xl transition-colors cursor-pointer flex items-center justify-center"
+ className="p-1.5 text-slate-500 hover:text-[#4F46E5] hover:bg-[#F1F4F9] rounded-[14px] transition-colors cursor-pointer flex items-center justify-center"
  >
  <KeyRound className="w-4 h-4" />
  </Link>

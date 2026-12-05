@@ -328,7 +328,7 @@ function MobileBottomNavInner({
         style={{
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
         }}
-        className="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-white border-t border-slate-200/90 z-40 select-none lg:hidden pointer-events-auto"
+        className="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-white/96 backdrop-blur-md border-t border-[rgba(226,232,240,0.75)] z-40 select-none lg:hidden pointer-events-auto"
       >
         <div className="px-1.5 py-1.5">
           <div
@@ -363,13 +363,13 @@ function MobileBottomNavInner({
                       className={cn(
                         "-mt-6 w-14 h-14 rounded-full flex flex-col items-center justify-center text-white shadow-lg ring-4 ring-white active:scale-95 transition-all cursor-pointer",
                         isCurrentlyOut
-                          ? "bg-[#D97706]"
-                          : "bg-[#1D5CE6]"
+                          ? "bg-[#B45309]"
+                          : "bg-[#4F46E5]"
                       )}
                     >
                       <Camera className="w-6 h-6 stroke-[2.2]" />
                       {isCurrentlyOut && (
-                        <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#DC2626] text-white ring-2 ring-white animate-pulse">
+                        <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#E11D48] text-white ring-2 ring-white animate-pulse">
                           OUT
                         </span>
                       )}
@@ -377,7 +377,7 @@ function MobileBottomNavInner({
                     <span
                       className={cn(
                         "text-[10px] font-semibold tracking-tight leading-none mt-0.5",
-                        isCurrentlyOut ? "text-[#D97706]" : "text-[#1D5CE6]"
+                        isCurrentlyOut ? "text-[#B45309]" : "text-[#4F46E5]"
                       )}
                     >
                       {isCurrentlyOut ? "Mark IN" : "Scan"}
@@ -400,7 +400,7 @@ function MobileBottomNavInner({
                   className={cn(
                     "relative flex flex-col items-center justify-center h-full rounded-xl transition-colors duration-150 active:scale-95 touch-manipulation cursor-pointer select-none",
                     isSelected
-                      ? "text-[#1D5CE6] font-semibold bg-[#EEF4FF]/70"
+                      ? "text-[#4F46E5] font-semibold bg-[#EEF2FF]/80"
                       : "text-[#64748B] hover:text-[#0F172A] font-medium"
                   )}
                 >
@@ -410,7 +410,7 @@ function MobileBottomNavInner({
                       className={cn(
                         "w-[20px] h-[20px] transition-colors duration-150",
                         isSelected
-                          ? "stroke-[2.2] text-[#1D5CE6]"
+                          ? "stroke-[2.2] text-[#4F46E5]"
                           : "stroke-[1.8] text-[#64748B]"
                       )}
                       aria-hidden="true"
@@ -420,7 +420,7 @@ function MobileBottomNavInner({
                     {tab.badge != null && tab.badge > 0 && (
                       <span
                         aria-label={`${tab.badge} pending items`}
-                        className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold bg-[#DC2626] text-white flex items-center justify-center ring-2 ring-white tabular-nums"
+                        className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold bg-[#E11D48] text-white flex items-center justify-center ring-2 ring-white tabular-nums"
                       >
                         {tab.badge > 99 ? "99+" : tab.badge}
                       </span>
@@ -432,7 +432,7 @@ function MobileBottomNavInner({
                     className={cn(
                       "text-[10.5px] tracking-tight leading-none text-center mt-1 truncate max-w-full px-0.5",
                       isSelected
-                        ? "font-semibold text-[#1D5CE6]"
+                        ? "font-semibold text-[#4F46E5]"
                         : "font-medium text-[#64748B]"
                     )}
                   >

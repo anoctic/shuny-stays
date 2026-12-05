@@ -31,10 +31,10 @@ export function BuildingSwitcher({ buildings, activeBuildingId }: BuildingSwitch
  type="button"
  onClick={() => setIsOpen(!isOpen)}
  disabled={isPending}
- className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-slate-200/80 text-[11.5px] font-semibold text-[#0F172A] transition-all max-w-[165px] cursor-pointer"
+ className="flex items-center gap-1.5 px-2.5 py-1 rounded-[14px] bg-[#F1F4F9] hover:bg-slate-200/80 text-[11.5px] font-semibold text-[#0F172A] transition-all max-w-[165px] cursor-pointer"
  aria-label="Switch PG Building Scope"
  >
- <Building2 className="w-3.5 h-3.5 text-[#1D5CE6] shrink-0" />
+ <Building2 className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
  <span className="truncate">{activeLabel}</span>
  <ChevronDown
  className={`w-3.5 h-3.5 text-[#64748B] shrink-0 transition-transform duration-200 ${

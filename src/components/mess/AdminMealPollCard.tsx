@@ -34,6 +34,7 @@ import {
 import {
  toggleMealPollAction,
  updateMealScheduleAction,
+ sendMealPollInAppReminderAction,
 } from "@/app/actions/meal-polls";
 
 interface AdminMealPollCardProps {
@@ -64,6 +65,9 @@ export function AdminMealPollCard({
   const [historySubTab, setHistorySubTab] = useState<"yes" | "no" | "not_answered">("yes");
   const [isUpdating, setIsUpdating] = useState(false);
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
+  const [isReminding, setIsReminding] = useState(false);
+  const [customStart, setCustomStart] = useState("");
+  const [customCutoff, setCustomCutoff] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const summary = selectedMeal === "dinner" ? (dinnerSummary || initialLunchSummary) : initialLunchSummary;
@@ -360,22 +364,31 @@ export function AdminMealPollCard({
  </div>
  <button
  type="button"
- onClick={() => {
- const names = summary.notAnsweredList.slice(0, 3).map((t) => t.fullName).join(", ");
- showToast(`Poll reminder queued for ${summary.notAnsweredList.length} residents (${names}...)`);
- const firstWithPhone = summary.notAnsweredList.find((t) => t.phone);
- if (firstWithPhone?.phone) {
- const cleanPhone = firstWithPhone.phone.replace(/\D/g, "");
- const msg = encodeURIComponent(
- `Hi! Please vote in today's ${isDinner ? "Dinner" : "Lunch"} Meal Poll on ShunyStays before ${formatDisplayTime(cutoffTime)} so we can cook the right number of plates.`
+ disabled={isReminding}
+ onClick={async () => {
+ setIsReminding(true);
+ try {
+ const res = await sendMealPollInAppReminderAction(
+ selectedMeal,
+ formatDisplayTime(cutoffTime),
+ summary.notAnsweredList.length
  );
- window.open(`https://wa.me/${cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone}?text=${msg}`, "_blank");
+ if (res && "error" in res && res.error) {
+ showToast(`Failed: ${res.error}`);
+ } else {
+ showToast(
+ `In-app reminder sent to ${summary.notAnsweredList.length} resident(s) in their ShunyStays app!`
+ );
+ router.refresh();
+ }
+ } finally {
+ setIsReminding(false);
  }
  }}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EEF4FF] hover:bg-blue-100 text-[#1D5CE6] text-xs font-semibold shrink-0 transition cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[14px] bg-[#EEF2FF] hover:bg-indigo-100 text-[#4F46E5] text-xs font-semibold shrink-0 transition cursor-pointer disabled:opacity-50"
  >
  <BellRing className="w-3.5 h-3.5" />
- <span>Remind</span>
+ <span>{isReminding ? "Sending..." : "Remind in App"}</span>
  </button>
  </div>
  )}
@@ -402,11 +415,66 @@ export function AdminMealPollCard({
  </button>
 
  {isScheduleOpen && (
- <div className="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3">
+ <div className="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3">
+ {/* Manual Custom Time Picker (Owner can set ANY exact timing) */}
+ <div className="p-3 rounded-[16px] bg-[#F6F7FB] border border-[rgba(226,232,240,0.75)] space-y-2.5">
+ <div className="text-[11.5px] font-bold text-[#0F172A]">
+ Custom {isDinner ? "Dinner" : "Lunch"} Poll Timing
+ </div>
+ <div className="grid grid-cols-2 gap-2.5">
+ <div>
+ <label className="text-[10.5px] font-semibold text-[#64748B] block mb-1">
+ Start Time
+ </label>
+ <input
+ type="time"
+ value={customStart || startTime}
+ onChange={(e) => setCustomStart(e.target.value)}
+ className="w-full px-2.5 py-1.5 rounded-[12px] bg-white border border-slate-200 text-xs font-bold text-[#0F172A] tabular-nums"
+ />
+ </div>
+ <div>
+ <label className="text-[10.5px] font-semibold text-[#64748B] block mb-1">
+ Cut-off Time
+ </label>
+ <input
+ type="time"
+ value={customCutoff || cutoffTime}
+ onChange={(e) => setCustomCutoff(e.target.value)}
+ className="w-full px-2.5 py-1.5 rounded-[12px] bg-white border border-slate-200 text-xs font-bold text-[#0F172A] tabular-nums"
+ />
+ </div>
+ </div>
+ <button
+ type="button"
+ disabled={isUpdating}
+ onClick={async () => {
+ const nextS = customStart || startTime;
+ const nextC = customCutoff || cutoffTime;
+ setIsUpdating(true);
+ try {
+ const res = await updateMealScheduleAction(pgId, nextS, nextC);
+ if (res && "error" in res && res.error) {
+ showToast(`Failed: ${res.error}`);
+ } else {
+ showToast(`Saved custom ${isDinner ? "Dinner" : "Lunch"} timing: ${formatDisplayTime(nextS)} – ${formatDisplayTime(nextC)}`);
+ router.refresh();
+ }
+ } finally {
+ setIsUpdating(false);
+ }
+ }}
+ className="w-full py-2 rounded-[12px] bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+ >
+ {isUpdating ? "Saving..." : "Save Custom Poll Timing"}
+ </button>
+ </div>
+
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
  <div className="space-y-1.5">
- <span className="text-[11px] font-semibold text-[#64748B]">Auto-Start Time</span>
+ <span className="text-[11px] font-semibold text-[#64748B]">Quick Start Presets</span>
  <div className="flex items-center gap-1.5 flex-wrap">
- {["06:00", "06:30", "07:00", "07:30", "08:00"].map((timeStr) => (
+ {(isDinner ? ["15:00", "16:00", "16:30", "17:00"] : ["06:00", "06:30", "07:00", "07:30", "08:00"]).map((timeStr) => (
  <button
  key={timeStr}
  type="button"
@@ -414,8 +482,8 @@ export function AdminMealPollCard({
  disabled={isUpdating || startTime === timeStr}
  className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer tabular-nums ${
  startTime === timeStr
- ? "bg-[#1D5CE6] text-white"
- : "bg-[#F1F5F9] text-slate-700 hover:bg-slate-200"
+ ? "bg-[#4F46E5] text-white"
+ : "bg-[#F1F4F9] text-slate-700 hover:bg-slate-200"
  }`}
  >
  {timeStr}
@@ -425,9 +493,9 @@ export function AdminMealPollCard({
  </div>
 
  <div className="space-y-1.5">
- <span className="text-[11px] font-semibold text-[#64748B]">Cut-off Deadline</span>
+ <span className="text-[11px] font-semibold text-[#64748B]">Quick Cut-off Presets</span>
  <div className="flex items-center gap-1.5 flex-wrap">
- {["09:30", "10:00", "10:30", "11:00"].map((timeStr) => (
+ {(isDinner ? ["18:30", "19:00", "19:30", "20:00"] : ["09:30", "10:00", "10:30", "11:00"]).map((timeStr) => (
  <button
  key={timeStr}
  type="button"
@@ -435,13 +503,14 @@ export function AdminMealPollCard({
  disabled={isUpdating || cutoffTime === timeStr}
  className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer tabular-nums ${
  cutoffTime === timeStr
- ? "bg-[#D97706] text-white"
- : "bg-[#F1F5F9] text-slate-700 hover:bg-slate-200"
+ ? "bg-[#B45309] text-white"
+ : "bg-[#F1F4F9] text-slate-700 hover:bg-slate-200"
  }`}
  >
  {timeStr}
  </button>
  ))}
+ </div>
  </div>
  </div>
  </div>

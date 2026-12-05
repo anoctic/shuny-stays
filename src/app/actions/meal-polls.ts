@@ -242,3 +242,46 @@ export async function togglePgMealPollFacilityAction(pgId: string, enabled: bool
  return { error: err?.message || "Failed to update facility access." };
  }
 }
+
+/**
+ * Owner / Warden Action: Send an In-App Meal Poll Reminder to residents (no WhatsApp)
+ */
+export async function sendMealPollInAppReminderAction(
+  mealType: "lunch" | "dinner",
+  cutoffTime: string,
+  pendingCount: number
+) {
+  const session = await getCurrentUserSession();
+  if (session.role !== "owner" && session.role !== "admin" && session.role !== "super_admin") {
+    return { error: "Unauthorized" };
+  }
+
+  try {
+    const admin = createAdminClient();
+    const label = mealType === "dinner" ? "Dinner" : "Lunch";
+    const { error } = await (admin.from("platform_broadcasts" as any) as any).insert({
+      title: `🍽️ ${label} Meal Poll Reminder`,
+      message: `Please vote YES or NO for today's ${label} before ${cutoffTime} IST so the kitchen prepares the right number of plates.`,
+      priority: "warning",
+      target_roles: ["tenant"],
+      is_active: true,
+      starts_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      return { error: error.message };
+    }
+
+    revalidatePath("/tenant");
+    revalidatePath("/tenant/mess");
+    revalidatePath("/dashboard/meal-poll");
+    revalidatePath("/dashboard/mess");
+
+    return {
+      success: true,
+      message: `In-app reminder sent to ${pendingCount} pending resident(s)!`,
+    };
+  } catch (err: any) {
+    return { error: err?.message || "Failed to send in-app reminder." };
+  }
+}

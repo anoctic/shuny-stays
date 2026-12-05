@@ -88,6 +88,7 @@ export function BedProfileSheet({
  isDocked = false,
 }: BedProfileSheetProps) {
  const router = useRouter();
+ const [sheetTab, setSheetTab] = useState<"rent" | "kyc" | "profile">("rent");
  const [whatsappTemplate, setWhatsappTemplate] = useState<"rent_reminder" | "welcome_info" | "custom">(initialTemplate);
  const [whatsappAutoApi, setWhatsappAutoApi] = useState(false);
 
@@ -655,6 +656,45 @@ export function BedProfileSheet({
  </Link>
  </div>
 
+ {/* Clean 3-Tab Segmented Switcher for Uncluttered Bed Details */}
+ <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1F4F9] rounded-[14px]">
+ <button
+ type="button"
+ onClick={() => setSheetTab("rent")}
+ className={`py-1.5 rounded-[10px] text-[11px] font-bold transition cursor-pointer ${
+ sheetTab === "rent"
+ ? "bg-white text-[#4F46E5] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
+ }`}
+ >
+ Rent &amp; Invoice
+ </button>
+ <button
+ type="button"
+ onClick={() => setSheetTab("kyc")}
+ className={`py-1.5 rounded-[10px] text-[11px] font-bold transition cursor-pointer ${
+ sheetTab === "kyc"
+ ? "bg-white text-[#4F46E5] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
+ }`}
+ >
+ KYC &amp; Deposit
+ </button>
+ <button
+ type="button"
+ onClick={() => setSheetTab("profile")}
+ className={`py-1.5 rounded-[10px] text-[11px] font-bold transition cursor-pointer ${
+ sheetTab === "profile"
+ ? "bg-white text-[#4F46E5] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
+ }`}
+ >
+ Profile &amp; Msg
+ </button>
+ </div>
+
+ {sheetTab === "profile" && (
+ <div className="space-y-3 animate-in fade-in">
  {/* Owner Only: Edit Resident Details & Bed Transfer Trigger */}
  {isOwner && (
  <button
@@ -926,7 +966,11 @@ export function BedProfileSheet({
  </div>
  </div>
  </div>
+ </div>
+ )}
 
+ {sheetTab === "rent" && (
+ <div className="space-y-3 animate-in fade-in">
  {/* AMBER ALERT BANNER: PENDING CASH HANDOVER TO OWNER */}
  {isHandoverPending && (
  <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 space-y-2.5 animate-in fade-in">
@@ -960,7 +1004,11 @@ export function BedProfileSheet({
  )}
  </div>
  )}
+ </div>
+ )}
 
+ {sheetTab === "kyc" && (
+ <div className="space-y-3 animate-in fade-in">
  {/* ========================================================================= */}
  {/* 0. AADHAAR KYC VERIFICATION & OWNER APPROVAL CARD */}
  {/* ========================================================================= */}
@@ -1317,7 +1365,11 @@ export function BedProfileSheet({
  </div>
  );
  })()}
+ </div>
+ )}
 
+ {sheetTab === "rent" && (
+ <div className="space-y-3 animate-in fade-in">
  {/* ========================================================================= */}
  {/* 2. FLOOR-WISE RENT COLLECTION & 2-STEP AUTO-INVOICE (PART 2) */}
  {/* ========================================================================= */}
@@ -1525,7 +1577,11 @@ export function BedProfileSheet({
  </div>
  )}
  </div>
+ </div>
+ )}
 
+ {sheetTab === "profile" && (
+ <div className="space-y-3 animate-in fade-in">
  {/* Send WhatsApp Menu (3 Templates + Live Preview) */}
  <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
  <div className="flex items-center justify-between">
@@ -1645,6 +1701,8 @@ export function BedProfileSheet({
  Cancel
  </button>
  </div>
+ </div>
+ )}
  </div>
  )}
  </div>

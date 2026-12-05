@@ -41,7 +41,7 @@ export const viewport: Viewport = {
  initialScale: 1,
  maximumScale: 1,
  userScalable: false,
- themeColor: "#1D5CE6",
+ themeColor: "#4F46E5",
 };
 
 export default function RootLayout({
@@ -55,9 +55,9 @@ export default function RootLayout({
  <meta name="mobile-web-app-capable" content="yes" />
  <meta name="apple-touch-fullscreen" content="yes" />
  </head>
- <body className="min-h-full bg-[#F4F6F9] flex justify-center text-[#0F172A] selection:bg-[#1D5CE6] selection:text-white">
+ <body className="min-h-full bg-[#F8FAFC] flex justify-center text-[#1E293B] selection:bg-[#4F46E5] selection:text-white">
  {/* Mobile-first PWA Container: max-w-md on mobile (< lg), full width widescreen on desktop (>= lg) */}
- <div className="w-full max-w-md lg:max-w-none mx-auto min-h-screen bg-[#F8FAFC] shadow-lg lg:shadow-none relative flex flex-col overflow-x-hidden border-x border-slate-200/80 lg:border-x-0">
+ <div className="w-full max-w-md lg:max-w-none mx-auto min-h-screen bg-[#F6F7FB] shadow-lg lg:shadow-none relative flex flex-col overflow-x-hidden border-x border-[rgba(226,232,240,0.75)] lg:border-x-0">
  <StartupSplashScreen />
  <IOSSmartBanner />
  <main className="flex-1 flex flex-col">{children}</main>

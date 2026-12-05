@@ -34,8 +34,6 @@ import {
 } from "@/app/actions/passes-and-broadcasts";
 import { CredentialsGeneratedCard } from "@/components/auth/CredentialsGeneratedCard";
 import { OwnerQuickGateBoard } from "@/components/quick-gate/OwnerQuickGateBoard";
-import { BroadcastCreatorModal } from "@/components/broadcasts/BroadcastCreatorModal";
-import { PassTemplateModal } from "@/components/passes/PassTemplateModal";
 import { PlatformBroadcast, QuickGateLog, QuickGatePgConfig } from "@/types/schema.types";
 
 interface OpsAndStaffExplorerProps {
@@ -154,24 +152,20 @@ export function OpsAndStaffExplorer({
 
  return (
  <div className="space-y-4">
- {/* Sunrise PG Page Header + Horizontal Sub-Tab Bar */}
+ {/* Light SaaS Page Header + Horizontal Sub-Tab Bar */}
  <div className="flex items-center justify-between gap-2 flex-wrap">
  <h1 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
  Passes &amp; Ops
  </h1>
- <div className="flex items-center gap-2">
- <BroadcastCreatorModal initialBroadcasts={broadcasts} />
- <PassTemplateModal pgId={pgId || null} />
- </div>
  </div>
 
- <div className="flex items-center gap-4 border-b border-slate-200 overflow-x-auto no-scrollbar">
+ <div className="flex items-center gap-4 border-b border-[rgba(226,232,240,0.75)] overflow-x-auto no-scrollbar">
  <button
  type="button"
  onClick={() => setSubTab("passes_staff")}
  className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
  subTab === "passes_staff"
- ? "border-[#1D5CE6] text-[#1D5CE6]"
+ ? "border-[#4F46E5] text-[#4F46E5]"
  : "border-transparent text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
@@ -182,7 +176,7 @@ export function OpsAndStaffExplorer({
  onClick={() => setSubTab("quick_gate")}
  className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
  subTab === "quick_gate"
- ? "border-[#1D5CE6] text-[#1D5CE6]"
+ ? "border-[#4F46E5] text-[#4F46E5]"
  : "border-transparent text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
@@ -193,7 +187,7 @@ export function OpsAndStaffExplorer({
  onClick={() => setSubTab("complaints")}
  className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
  subTab === "complaints"
- ? "border-[#1D5CE6] text-[#1D5CE6]"
+ ? "border-[#4F46E5] text-[#4F46E5]"
  : "border-transparent text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
@@ -204,7 +198,7 @@ export function OpsAndStaffExplorer({
  onClick={() => setSubTab("audit_mess")}
  className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
  subTab === "audit_mess"
- ? "border-[#1D5CE6] text-[#1D5CE6]"
+ ? "border-[#4F46E5] text-[#4F46E5]"
  : "border-transparent text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
@@ -292,41 +286,86 @@ export function OpsAndStaffExplorer({
  filteredPasses.map((gp) => {
  const isYellow = gp.approval_status === "pending_owner";
  const isGreen = gp.approval_status === "approved";
+ const isRejected = gp.approval_status === "rejected";
 
  return (
  <div
  key={gp.id}
- className="p-3.5 rounded-2xl border border-slate-200/80 bg-white space-y-2.5"
- >
- <div className="flex items-center justify-between gap-2">
- <div className="flex items-center gap-2 min-w-0">
- <span className="text-[15px] font-semibold text-[#0F172A] truncate">
- {gp.tenant_name}
- </span>
- <span className="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#1D5CE6] text-[11px] font-semibold shrink-0">
- {gp.pass_type === "day_pass" ? "Day Pass" : "Night Pass"}
- </span>
- </div>
- <span
- className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
- isYellow
- ? "bg-amber-50 text-[#B45309]"
+ className={`rounded-[20px] border overflow-hidden transition shadow-[0_2px_10px_rgba(15,23,42,0.03)] ${
+ isRejected
+ ? "border-rose-300 bg-rose-50/30"
  : isGreen
- ? "bg-[#ECFDF5] text-[#0D9F61]"
- : "bg-[#FEF2F2] text-[#DC2626]"
+ ? "border-emerald-300 bg-emerald-50/20"
+ : "border-amber-300 bg-amber-50/20"
  }`}
  >
- {isYellow ? "Pending" : isGreen ? "Approved" : "Rejected"}
+ {/* Ticket Top Strip */}
+ <div
+ className={`px-4 py-2.5 flex items-center justify-between gap-2 ${
+ isRejected
+ ? "bg-rose-500/15 border-b border-rose-200"
+ : isGreen
+ ? "bg-emerald-500/15 border-b border-emerald-200"
+ : "bg-amber-500/20 border-b border-amber-200"
+ }`}
+ >
+ <div className="flex items-center gap-2 min-w-0">
+ <span className="px-2 py-0.5 rounded-[8px] bg-[#131A2B] text-white text-[10px] font-bold uppercase tracking-wider shrink-0">
+ {gp.pass_type === "day_pass" ? "DAY PASS" : "NIGHT PASS"}
+ </span>
+ <span className="text-[11px] font-mono font-bold text-[#64748B] truncate">
+ {gp.pass_number || "GATE PASS"}
  </span>
  </div>
 
- <div className="text-[12.5px] text-[#64748B] tabular-nums">
- {gp.building_name || "Block A"} · Room {gp.room_number || "G01"} ·{" "}
- {gp.outing_date} → {gp.expected_return_date} ({gp.expected_return_time})
+ <span
+ className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider shrink-0 border ${
+ isRejected
+ ? "bg-[#E11D48] text-white border-[#E11D48]"
+ : isGreen
+ ? "bg-[#059669] text-white border-[#059669]"
+ : "bg-amber-400 text-slate-950 border-amber-500"
+ }`}
+ >
+ {isRejected ? "✕ REJECTED" : isGreen ? "✓ APPROVED" : "⏳ PENDING"}
+ </span>
  </div>
- <div className="text-[13px] text-[#0F172A]">
- Reason: {gp.destination || "Personal Outing"}
+
+ {/* Ticket Body */}
+ <div className="p-4 space-y-2.5 bg-white relative">
+ <div className="flex items-baseline justify-between gap-2">
+ <span className="text-[15px] font-bold text-[#0F172A] truncate">
+ {gp.tenant_name}
+ </span>
+ <span className="text-[12px] font-semibold text-[#64748B] shrink-0">
+ {gp.building_name || "Block A"} · Room {gp.room_number || "G01"}
+ </span>
  </div>
+
+ {/* Perforated Dashed Ticket Divider */}
+ <div className="border-t border-dashed border-slate-200 pt-2.5 grid grid-cols-2 gap-2 text-[12px] tabular-nums">
+ <div>
+ <span className="text-[10.5px] font-semibold text-[#64748B] block">Outing Date</span>
+ <span className="font-bold text-[#0F172A]">{gp.outing_date}</span>
+ </div>
+ <div>
+ <span className="text-[10.5px] font-semibold text-[#64748B] block">Return By</span>
+ <span className="font-bold text-[#0F172A]">
+ {gp.expected_return_date} · {gp.expected_return_time}
+ </span>
+ </div>
+ </div>
+
+ <div className="text-[12.5px] text-[#1E293B] bg-[#F6F7FB] px-3 py-2 rounded-[12px]">
+ <span className="font-semibold text-[#64748B]">Reason: </span>
+ {gp.destination || gp.reason || "Personal Outing"}
+ </div>
+
+ {isRejected && gp.rejection_reason && (
+ <div className="text-[12px] font-semibold text-[#E11D48] bg-rose-500/10 border border-rose-500/25 px-3 py-2 rounded-[12px]">
+ Rejection Reason: {gp.rejection_reason}
+ </div>
+ )}
 
  {isYellow && isOwner && (
  <div className="grid grid-cols-2 gap-2 pt-1">
@@ -336,9 +375,9 @@ export function OpsAndStaffExplorer({
  await rejectGatePassAction(gp.id, "Rejected by Owner");
  router.refresh();
  }}
- className="py-2 rounded-xl bg-[#FEF2F2] hover:bg-red-100 text-[#DC2626] text-[13px] font-semibold transition cursor-pointer"
+ className="py-2 rounded-[14px] bg-rose-500/15 hover:bg-rose-500/25 text-[#E11D48] border border-rose-500/30 text-[13px] font-semibold transition cursor-pointer"
  >
- Reject
+ Reject Pass
  </button>
  <button
  type="button"
@@ -348,12 +387,13 @@ export function OpsAndStaffExplorer({
  setToastMsg(`Approved! Pass active for ${gp.tenant_name}`);
  setTimeout(() => setToastMsg(null), 3500);
  }}
- className="py-2 rounded-xl bg-[#0D9F61] hover:bg-emerald-700 text-white text-[13px] font-semibold transition cursor-pointer"
+ className="py-2 rounded-[14px] bg-[#059669] hover:bg-emerald-700 text-white text-[13px] font-semibold transition cursor-pointer"
  >
- Approve
+ Approve Pass
  </button>
  </div>
  )}
+ </div>
  </div>
  );
  })
