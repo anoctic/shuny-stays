@@ -93,11 +93,11 @@ export function NotificationCenter({
  onClick={() => setIsOpen((prev) => !prev)}
  aria-label="Open notifications"
  title="Notices & Broadcasts"
- className="relative z-[75] p-2 rounded-full apple-liquid-glass-pill text-slate-700 hover:text-slate-900 transition active:scale-95 flex items-center justify-center cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600"
+ className="relative z-[75] p-2 rounded-xl text-slate-600 hover:text-[#0F172A] hover:bg-[#F1F5F9] transition active:scale-95 flex items-center justify-center cursor-pointer"
  >
  <Bell className="w-4 h-4" />
  {unreadCount > 0 && (
- <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full bg-rose-500 text-white font-black text-[9.5px] leading-none flex items-center justify-center ring-2 ring-white shadow-xs animate-pulse">
+ <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full bg-[#DC2626] text-white font-bold text-[10px] leading-none flex items-center justify-center ring-2 ring-white tabular-nums">
  {unreadCount > 9 ? "9+" : unreadCount}
  </span>
  )}

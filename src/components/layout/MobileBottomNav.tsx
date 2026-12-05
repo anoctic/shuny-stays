@@ -6,8 +6,8 @@ import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
   BedDouble,
   ClipboardCheck,
-  IndianRupee,
-  ShieldCheck,
+  BookOpen,
+  DoorOpen,
   Ticket,
   Banknote,
   Home,
@@ -18,8 +18,10 @@ import {
   Building2,
   Megaphone,
   CreditCard,
-  Utensils,
+  ShieldCheck,
+  UtensilsCrossed,
   Camera,
+  Users,
   LucideIcon,
 } from "lucide-react";
 import { UserRole } from "@/types/schema.types";
@@ -40,6 +42,7 @@ interface MobileBottomNavProps {
   openComplaintsCount?: number;
   pendingDuesCount?: number;
   pendingPassesCount?: number;
+  pendingHandoversCount?: number;
   quickGateEnabled?: boolean;
   isCurrentlyOut?: boolean;
 }
@@ -48,7 +51,8 @@ function MobileBottomNavInner({
   role,
   openComplaintsCount = 0,
   pendingDuesCount = 0,
-  pendingPassesCount = 1,
+  pendingPassesCount = 0,
+  pendingHandoversCount = 0,
   quickGateEnabled = false,
   isCurrentlyOut = false,
 }: MobileBottomNavProps) {
@@ -140,7 +144,7 @@ function MobileBottomNavInner({
       id: "mess",
       label: "Mess",
       href: "/dashboard/meal-poll",
-      icon: Utensils,
+      icon: UtensilsCrossed,
       isActive:
         pathname.startsWith("/dashboard/meal-poll") ||
         pathname.startsWith("/dashboard/mess"),
@@ -149,14 +153,15 @@ function MobileBottomNavInner({
       id: "ledger",
       label: "Ledger",
       href: "/dashboard/ledger",
-      icon: IndianRupee,
+      icon: BookOpen,
       isActive: pathname.startsWith("/dashboard/ledger") || pathname.startsWith("/dashboard/finance"),
+      badge: pendingHandoversCount > 0 ? pendingHandoversCount : null,
     },
     {
       id: "passes",
       label: "Passes & Ops",
-      href: "/dashboard/passes",
-      icon: ShieldCheck,
+      href: "/dashboard/ops",
+      icon: DoorOpen,
       isActive:
         pathname.startsWith("/dashboard/passes") ||
         pathname.startsWith("/dashboard/ops") ||
@@ -185,7 +190,7 @@ function MobileBottomNavInner({
       id: "mess",
       label: "Mess",
       href: "/dashboard/meal-poll",
-      icon: Utensils,
+      icon: UtensilsCrossed,
       isActive:
         pathname.startsWith("/dashboard/meal-poll") ||
         pathname.startsWith("/dashboard/mess"),
@@ -194,7 +199,7 @@ function MobileBottomNavInner({
       id: "passes_help",
       label: "Passes",
       href: "/dashboard/passes",
-      icon: Ticket,
+      icon: DoorOpen,
       isActive:
         pathname.startsWith("/dashboard/passes") ||
         pathname.startsWith("/dashboard/ops") ||
@@ -206,8 +211,9 @@ function MobileBottomNavInner({
       id: "cash_rent",
       label: "Cash Rent",
       href: "/dashboard/ledger",
-      icon: Banknote,
+      icon: BookOpen,
       isActive: pathname.startsWith("/dashboard/ledger") || pathname.startsWith("/dashboard/finance"),
+      badge: pendingHandoversCount > 0 ? pendingHandoversCount : null,
     },
   ];
 
@@ -256,12 +262,19 @@ function MobileBottomNavInner({
     },
     {
       id: "pgs",
-      label: "Hosted PGs",
+      label: "PGs",
       href: "/super-admin?tab=pgs",
       icon: Building2,
       isActive:
         (pathname === "/super-admin" && superAdminCurrentTab === "pgs") ||
         pathname.startsWith("/super-admin/organizations"),
+    },
+    {
+      id: "directory",
+      label: "Directory",
+      href: "/super-admin?tab=directory",
+      icon: Users,
+      isActive: pathname === "/super-admin" && superAdminCurrentTab === "directory",
     },
     {
       id: "broadcast",
@@ -278,15 +291,6 @@ function MobileBottomNavInner({
       isActive:
         (pathname === "/super-admin" && superAdminCurrentTab === "billing") ||
         pathname.startsWith("/super-admin/subscriptions"),
-    },
-    {
-      id: "settings",
-      label: "Security",
-      href: "/super-admin?tab=settings",
-      icon: ShieldCheck,
-      isActive:
-        (pathname === "/super-admin" && superAdminCurrentTab === "settings") ||
-        pathname.startsWith("/super-admin/settings"),
     },
   ];
 
@@ -314,14 +318,14 @@ function MobileBottomNavInner({
       <nav
         aria-label="Mobile Bottom Navigation"
         style={{
-          bottom: "max(env(safe-area-inset-bottom, 0px), 12px)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
         }}
-        className="fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[440px] z-40 select-none lg:hidden pointer-events-auto transition-all duration-300"
+        className="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-white border-t border-slate-200/90 z-40 select-none lg:hidden pointer-events-auto"
       >
-        <div className="apple-liquid-glass-tabbar p-1.5 shadow-2xl">
+        <div className="px-1.5 py-1.5">
           <div
             className={cn(
-              "grid items-center h-12 w-full gap-1",
+              "grid items-center h-14 w-full gap-0.5",
               tabs.length === 5 || showCenterTenantCamera ? "grid-cols-5" : "grid-cols-4"
             )}
           >
@@ -349,23 +353,23 @@ function MobileBottomNavInner({
                       onClick={() => setIsGateScannerOpen(true)}
                       aria-label="Open App Gate Camera Scanner"
                       className={cn(
-                        "-mt-6 w-14 h-14 rounded-full flex flex-col items-center justify-center text-white shadow-xl ring-4 ring-white active:scale-95 transition-all cursor-pointer",
+                        "-mt-6 w-14 h-14 rounded-full flex flex-col items-center justify-center text-white shadow-lg ring-4 ring-white active:scale-95 transition-all cursor-pointer",
                         isCurrentlyOut
-                          ? "bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 shadow-amber-500/40"
-                          : "bg-gradient-to-tr from-indigo-600 via-violet-600 to-purple-600 shadow-indigo-600/40"
+                          ? "bg-[#D97706]"
+                          : "bg-[#1D5CE6]"
                       )}
                     >
-                      <Camera className="w-6 h-6 stroke-[2.3]" />
+                      <Camera className="w-6 h-6 stroke-[2.2]" />
                       {isCurrentlyOut && (
-                        <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full text-[8px] font-black bg-rose-600 text-white ring-2 ring-white animate-pulse">
+                        <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#DC2626] text-white ring-2 ring-white animate-pulse">
                           OUT
                         </span>
                       )}
                     </button>
                     <span
                       className={cn(
-                        "text-[9px] font-black tracking-tight leading-none mt-0.5",
-                        isCurrentlyOut ? "text-amber-700" : "text-indigo-700"
+                        "text-[10px] font-semibold tracking-tight leading-none mt-0.5",
+                        isCurrentlyOut ? "text-[#D97706]" : "text-[#1D5CE6]"
                       )}
                     >
                       {isCurrentlyOut ? "Mark IN" : "Scan"}
@@ -386,20 +390,20 @@ function MobileBottomNavInner({
                   onPointerDown={() => handleTabPointerDown(tab)}
                   onClick={(e) => handleTabClick(e, tab)}
                   className={cn(
-                    "relative flex flex-col items-center justify-center h-full rounded-full transition-all duration-150 active:scale-95 touch-manipulation cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 select-none",
+                    "relative flex flex-col items-center justify-center h-full rounded-xl transition-colors duration-150 active:scale-95 touch-manipulation cursor-pointer select-none",
                     isSelected
-                      ? "bg-indigo-600/12 text-indigo-700 shadow-2xs font-extrabold"
-                      : "text-slate-600 hover:text-slate-950 hover:bg-black/5 font-semibold"
+                      ? "text-[#1D5CE6] font-semibold bg-[#EEF4FF]/70"
+                      : "text-[#64748B] hover:text-[#0F172A] font-medium"
                   )}
                 >
                   {/* Icon Container with Badge */}
                   <div className="relative flex items-center justify-center">
                     <Icon
                       className={cn(
-                        "w-[19px] h-[19px] transition-transform duration-150",
+                        "w-[20px] h-[20px] transition-colors duration-150",
                         isSelected
-                          ? "stroke-[2.35] text-indigo-600 scale-105"
-                          : "stroke-[1.8] text-slate-600"
+                          ? "stroke-[2.2] text-[#1D5CE6]"
+                          : "stroke-[1.8] text-[#64748B]"
                       )}
                       aria-hidden="true"
                     />
@@ -408,7 +412,7 @@ function MobileBottomNavInner({
                     {tab.badge != null && tab.badge > 0 && (
                       <span
                         aria-label={`${tab.badge} pending items`}
-                        className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-black bg-rose-600 text-white flex items-center justify-center shadow-xs ring-2 ring-white/95 animate-in zoom-in-75"
+                        className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold bg-[#DC2626] text-white flex items-center justify-center ring-2 ring-white tabular-nums"
                       >
                         {tab.badge > 99 ? "99+" : tab.badge}
                       </span>
@@ -418,10 +422,10 @@ function MobileBottomNavInner({
                   {/* Short Label */}
                   <span
                     className={cn(
-                      "text-[9.5px] tracking-tight leading-none text-center transition-colors duration-150 mt-0.5",
+                      "text-[10.5px] tracking-tight leading-none text-center mt-1 truncate max-w-full px-0.5",
                       isSelected
-                        ? "font-extrabold text-indigo-700"
-                        : "font-semibold text-slate-600"
+                        ? "font-semibold text-[#1D5CE6]"
+                        : "font-medium text-[#64748B]"
                     )}
                   >
                     {tab.label}

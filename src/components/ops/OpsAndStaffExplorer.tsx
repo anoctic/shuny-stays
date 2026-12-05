@@ -33,6 +33,10 @@ import {
  rejectGatePassAction,
 } from "@/app/actions/passes-and-broadcasts";
 import { CredentialsGeneratedCard } from "@/components/auth/CredentialsGeneratedCard";
+import { OwnerQuickGateBoard } from "@/components/quick-gate/OwnerQuickGateBoard";
+import { BroadcastCreatorModal } from "@/components/broadcasts/BroadcastCreatorModal";
+import { PassTemplateModal } from "@/components/passes/PassTemplateModal";
+import { PlatformBroadcast, QuickGateLog, QuickGatePgConfig } from "@/types/schema.types";
 
 interface OpsAndStaffExplorerProps {
   staffList: StaffItem[];
@@ -41,9 +45,15 @@ interface OpsAndStaffExplorerProps {
   auditLogs: AuditLogItem[];
   messMenu: MessMenu;
   userRole: "owner" | "admin" | "super_admin" | "tenant";
-  initialSubTab?: "passes_staff" | "audit_mess" | "complaints";
+  initialSubTab?: "passes_staff" | "quick_gate" | "audit_mess" | "complaints";
   pgId?: string;
   pgName?: string;
+  quickGate?: {
+    config: QuickGatePgConfig | null;
+    activeOut: QuickGateLog[];
+    todayLogs: QuickGateLog[];
+  };
+  broadcasts?: PlatformBroadcast[];
 }
 
 export function OpsAndStaffExplorer({
@@ -56,10 +66,13 @@ export function OpsAndStaffExplorer({
   initialSubTab = "passes_staff",
   pgId,
   pgName,
+  quickGate,
+  broadcasts = [],
 }: OpsAndStaffExplorerProps) {
  const router = useRouter();
  const isOwner = userRole === "owner";
- const [subTab, setSubTab] = useState<"passes_staff" | "audit_mess" | "complaints">(initialSubTab);
+ const [subTab, setSubTab] = useState<"passes_staff" | "quick_gate" | "audit_mess" | "complaints">(initialSubTab);
+ const [passFilter, setPassFilter] = useState<"pending" | "approved" | "all">("pending");
  const [isEditMessOpen, setIsEditMessOpen] = useState(false);
  const [isAddWardenOpen, setIsAddWardenOpen] = useState(false);
  const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -133,158 +146,211 @@ export function OpsAndStaffExplorer({
  (p) => p.approval_status === "pending_owner"
  ).length;
  const openTicketsCount = complaints.filter((c) => c.status !== "Resolved").length;
+ const filteredPasses = gatePasses.filter((gp) => {
+   if (passFilter === "pending") return gp.approval_status === "pending_owner";
+   if (passFilter === "approved") return gp.approval_status === "approved";
+   return true;
+ });
 
  return (
- <div className="space-y-3.5">
- {/* Sub-Navigation Tabs */}
- <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F1F5F9] border border-[#E2E8F0]">
+ <div className="space-y-4">
+ {/* Sunrise PG Page Header + Horizontal Sub-Tab Bar */}
+ <div className="flex items-center justify-between gap-2 flex-wrap">
+ <h1 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
+ Passes &amp; Ops
+ </h1>
+ <div className="flex items-center gap-2">
+ <BroadcastCreatorModal initialBroadcasts={broadcasts} />
+ <PassTemplateModal pgId={pgId || null} />
+ </div>
+ </div>
+
+ <div className="flex items-center gap-4 border-b border-slate-200 overflow-x-auto no-scrollbar">
  <button
  type="button"
  onClick={() => setSubTab("passes_staff")}
- className={`py-1.5 rounded-xl text-[10.5px] font-extrabold transition ${
+ className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
  subTab === "passes_staff"
- ? "bg-[#4F46E5] text-white shadow-xs"
- : "text-[#64748B] hover:text-[#0F172A]"
+ ? "border-[#1D5CE6] text-[#1D5CE6]"
+ : "border-transparent text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- Passes ({pendingPassesCount}) & Staff
+ Gate Passes ({pendingPassesCount}) &amp; Staff
  </button>
  <button
  type="button"
- onClick={() => setSubTab("audit_mess")}
- className={`py-1.5 rounded-xl text-[10.5px] font-extrabold transition ${
- subTab === "audit_mess"
- ? "bg-[#4F46E5] text-white shadow-xs"
- : "text-[#64748B] hover:text-[#0F172A]"
+ onClick={() => setSubTab("quick_gate")}
+ className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
+ subTab === "quick_gate"
+ ? "border-[#1D5CE6] text-[#1D5CE6]"
+ : "border-transparent text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- Audit & Mess
+ Quick Gate Register
  </button>
  <button
  type="button"
  onClick={() => setSubTab("complaints")}
- className={`py-1.5 rounded-xl text-[10.5px] font-extrabold transition ${
+ className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
  subTab === "complaints"
- ? "bg-[#4F46E5] text-white shadow-xs"
- : "text-[#64748B] hover:text-[#0F172A]"
+ ? "border-[#1D5CE6] text-[#1D5CE6]"
+ : "border-transparent text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- Tickets ({openTicketsCount})
+ Complaints ({openTicketsCount})
+ </button>
+ <button
+ type="button"
+ onClick={() => setSubTab("audit_mess")}
+ className={`pb-2.5 text-[13.5px] font-semibold border-b-2 transition shrink-0 cursor-pointer ${
+ subTab === "audit_mess"
+ ? "border-[#1D5CE6] text-[#1D5CE6]"
+ : "border-transparent text-[#64748B] hover:text-[#0F172A]"
+ }`}
+ >
+ Audit &amp; Mess
  </button>
  </div>
 
  {toastMsg && (
- <div className="p-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 animate-fade-in shadow-md">
- <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+ <div className="p-3 rounded-2xl bg-[#0F172A] text-white text-xs font-semibold flex items-center gap-2 animate-fade-in shadow-md">
+ <CheckCircle2 className="w-4 h-4 text-[#0D9F61] shrink-0" />
  <span>{toastMsg}</span>
  </div>
  )}
 
+ {/* SUB-TAB: QUICK GATE REGISTER */}
+ {subTab === "quick_gate" && (
+ <OwnerQuickGateBoard
+ config={quickGate?.config || null}
+ activeOut={quickGate?.activeOut || []}
+ todayLogs={quickGate?.todayLogs || []}
+ viewerRole={userRole}
+ />
+ )}
+
  {/* SUB-TAB 1: PASSES & STAFF */}
  {subTab === "passes_staff" && (
- <div className="space-y-3.5">
- {/* Quick Account Security Shortcut */}
+ <div className="space-y-4">
+ {/* Quick Account Security & White-Label Shortcut */}
  <Link
  href="/dashboard/settings"
- className="flex items-center justify-between p-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100/60 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition"
+ className="flex items-center justify-between p-3.5 rounded-2xl bg-[#EEF4FF] hover:bg-blue-100/70 text-[13px] font-semibold text-[#1D5CE6] transition"
  >
  <span className="flex items-center gap-2">
- <KeyRound className="w-4 h-4 text-indigo-600" />
- Manage Account & Login Security (Password / Email / Phone)
+ <KeyRound className="w-4 h-4" />
+ Manage PG Settings, Floor Wi-Fi &amp; Account Security
  </span>
- <span className="text-[10px] text-indigo-600 font-extrabold">Settings →</span>
+ <span className="text-xs font-semibold">Settings →</span>
  </Link>
 
  {/* Day & Night Pass Approval Queue */}
- <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs space-y-2.5">
- <div className="flex items-center justify-between">
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3">
+ <div className="flex items-center justify-between gap-2 flex-wrap">
  <div>
- <h3 className="text-xs font-extrabold text-[#0F172A]">Day & Night Pass Queue</h3>
- <p className="text-[10px] text-[#64748B]">
- Approve Warden passes (Yellow ➔ Green on Student App)
+ <h3 className="text-[15px] font-bold text-[#0F172A]">Gate Passes</h3>
+ <p className="text-[12px] text-[#64748B]">
+ Approve or reject resident outing requests
  </p>
  </div>
- <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-700 border border-amber-500/30">
- {pendingPassesCount} Pending
- </span>
+ <div className="flex items-center gap-1.5">
+ <button
+ type="button"
+ onClick={() => setPassFilter("pending")}
+ className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+ passFilter === "pending" ? "bg-[#0F172A] text-white" : "bg-[#F1F5F9] text-[#64748B]"
+ }`}
+ >
+ Pending ({pendingPassesCount})
+ </button>
+ <button
+ type="button"
+ onClick={() => setPassFilter("approved")}
+ className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+ passFilter === "approved" ? "bg-[#0F172A] text-white" : "bg-[#F1F5F9] text-[#64748B]"
+ }`}
+ >
+ Approved
+ </button>
+ <button
+ type="button"
+ onClick={() => setPassFilter("all")}
+ className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+ passFilter === "all" ? "bg-[#0F172A] text-white" : "bg-[#F1F5F9] text-[#64748B]"
+ }`}
+ >
+ All ({gatePasses.length})
+ </button>
+ </div>
  </div>
 
- {gatePasses.length === 0 ? (
- <p className="text-[10.5px] text-[#64748B] py-2 text-center">
- No active gate passes in queue.
+ {filteredPasses.length === 0 ? (
+ <p className="text-[13px] text-[#64748B] py-4 text-center">
+ No gate passes in this filter.
  </p>
  ) : (
- gatePasses.map((gp) => {
+ filteredPasses.map((gp) => {
  const isYellow = gp.approval_status === "pending_owner";
  const isGreen = gp.approval_status === "approved";
 
  return (
  <div
  key={gp.id}
- className={`p-2.5 rounded-xl border space-y-1.5 transition ${
- isYellow
- ? "bg-amber-500/10 border-amber-500/35"
- : isGreen
- ? "bg-emerald-500/10 border-emerald-500/30"
- : "bg-rose-500/10 border-rose-500/30"
- }`}
+ className="p-3.5 rounded-2xl border border-slate-200/80 bg-white space-y-2.5"
  >
- <div className="flex items-center justify-between">
- <div className="flex items-center gap-1.5">
- <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-extrabold uppercase">
- {gp.pass_type === "day_pass" ? "DAY PASS" : "NIGHT PASS"}
- </span>
- <span className="text-xs font-extrabold text-[#0F172A]">
+ <div className="flex items-center justify-between gap-2">
+ <div className="flex items-center gap-2 min-w-0">
+ <span className="text-[15px] font-semibold text-[#0F172A] truncate">
  {gp.tenant_name}
+ </span>
+ <span className="px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#1D5CE6] text-[11px] font-semibold shrink-0">
+ {gp.pass_type === "day_pass" ? "Day Pass" : "Night Pass"}
  </span>
  </div>
  <span
- className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
+ className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
  isYellow
- ? "bg-amber-400 text-slate-950 font-black"
+ ? "bg-amber-50 text-[#B45309]"
  : isGreen
- ? "bg-emerald-500 text-white"
- : "bg-rose-500 text-white"
+ ? "bg-[#ECFDF5] text-[#0D9F61]"
+ : "bg-[#FEF2F2] text-[#DC2626]"
  }`}
  >
- {isYellow ? "Yellow • Pending Owner" : isGreen ? "Green • Approved" : "Rejected"}
+ {isYellow ? "Pending" : isGreen ? "Approved" : "Rejected"}
  </span>
  </div>
 
- <div className="text-[10px] text-[#64748B]">
- {gp.building_name || "Block A"} • Room {gp.room_number || "G01"} • Outing:{" "}
- {gp.outing_date} → Return: {gp.expected_return_date} ({gp.expected_return_time})
+ <div className="text-[12.5px] text-[#64748B] tabular-nums">
+ {gp.building_name || "Block A"} · Room {gp.room_number || "G01"} ·{" "}
+ {gp.outing_date} → {gp.expected_return_date} ({gp.expected_return_time})
  </div>
- <div className="text-[10px] font-semibold text-[#0F172A]">
- Reason: {gp.destination || "Personal Outing"}{" "}
- <span className="text-[#64748B] font-normal">
- ({gp.warden_approved_by ? "Issued by Warden" : "Tenant Request"})
- </span>
+ <div className="text-[13px] text-[#0F172A]">
+ Reason: {gp.destination || "Personal Outing"}
  </div>
 
  {isYellow && isOwner && (
- <div className="flex gap-1.5 pt-1">
- <button
- type="button"
- onClick={async () => {
- await approveGatePassAction(gp.id);
- router.refresh();
- setToastMsg(`Approved! Pass turned GREEN on ${gp.tenant_name}'s app ✅`);
- setTimeout(() => setToastMsg(null), 3500);
- }}
- className="flex-1 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[10.5px] font-extrabold shadow-xs transition active:scale-95"
- >
- Approve (Turn Green on Student App)
- </button>
+ <div className="grid grid-cols-2 gap-2 pt-1">
  <button
  type="button"
  onClick={async () => {
  await rejectGatePassAction(gp.id, "Rejected by Owner");
  router.refresh();
  }}
- className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 text-[10.5px] font-extrabold transition active:scale-95"
+ className="py-2 rounded-xl bg-[#FEF2F2] hover:bg-red-100 text-[#DC2626] text-[13px] font-semibold transition cursor-pointer"
  >
  Reject
+ </button>
+ <button
+ type="button"
+ onClick={async () => {
+ await approveGatePassAction(gp.id);
+ router.refresh();
+ setToastMsg(`Approved! Pass active for ${gp.tenant_name}`);
+ setTimeout(() => setToastMsg(null), 3500);
+ }}
+ className="py-2 rounded-xl bg-[#0D9F61] hover:bg-emerald-700 text-white text-[13px] font-semibold transition cursor-pointer"
+ >
+ Approve
  </button>
  </div>
  )}

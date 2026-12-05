@@ -43,14 +43,14 @@ export function StartupSplashScreen() {
  setClosing(true);
  setTimeout(() => setVisible(false), 200);
  }}
- className={`fixed inset-0 z-[100] max-w-[480px] mx-auto bg-[#F8FAFC] flex flex-col items-center justify-between p-8 text-center select-none transition-all duration-400 ease-out cursor-pointer ${
+ className={`fixed inset-0 z-[100] max-w-md mx-auto bg-[#F8FAFC] flex flex-col items-center justify-between p-8 text-center select-none transition-all duration-400 ease-out cursor-pointer ${
  closing ? "opacity-0 scale-98 pointer-events-none" : "opacity-100 scale-100"
  }`}
  >
  {/* Top spacer */}
  <div className="w-full flex justify-end">
  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded-full">
- v2.4
+ v1.3
  </span>
  </div>
 

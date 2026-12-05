@@ -43,6 +43,7 @@ import { PlatformBillingCard } from "@/components/super-admin/PlatformBillingCar
 import { EditPgPlanModal } from "@/components/super-admin/EditPgPlanModal";
 import { PgDetailsModal } from "@/components/super-admin/PgDetailsModal";
 import { PlanManagementModal } from "@/components/super-admin/PlanManagementModal";
+import { PgDirectorySection } from "@/components/super-admin/PgDirectorySection";
 import { OnboardPgModal } from "@/components/super-admin/OnboardPgModal";
 import { EditBrandingModal } from "@/components/super-admin/EditBrandingModal";
 import { CredentialsGeneratedCard } from "@/components/auth/CredentialsGeneratedCard";
@@ -91,6 +92,7 @@ export function SuperAdminDashboard({
   const tabFromQuery = normalizedQueryTab as
     | "overview"
     | "pgs"
+    | "directory"
     | "broadcast"
     | "billing"
     | "settings"
@@ -98,7 +100,7 @@ export function SuperAdminDashboard({
 
  const currentTab = tabFromQuery || initialTab || "overview";
  const [activeTab, setActiveTab] = useState<
- "overview" | "pgs" | "broadcast" | "billing" | "settings"
+ "overview" | "pgs" | "directory" | "broadcast" | "billing" | "settings"
  >(currentTab);
  const [pgsList, setPgsList] = useState<PgDetailItem[]>(initialPgs);
  const [broadcastsList, setBroadcastsList] = useState<PlatformBroadcast[]>(initialBroadcasts);
@@ -127,7 +129,7 @@ export function SuperAdminDashboard({
     const handleSwitch = (e: any) => {
       const target = e.detail?.tab;
       const mapped = target === "organizations" ? "pgs" : target;
-      if (mapped && ["overview", "pgs", "broadcast", "billing", "settings"].includes(mapped)) {
+      if (mapped && ["overview", "pgs", "directory", "broadcast", "billing", "settings"].includes(mapped)) {
         setActiveTab(mapped);
       }
     };
@@ -136,7 +138,7 @@ export function SuperAdminDashboard({
   }, []);
 
  const handleTabChange = (
- newTab: "overview" | "pgs" | "broadcast" | "billing" | "settings"
+ newTab: "overview" | "pgs" | "directory" | "broadcast" | "billing" | "settings"
  ) => {
  setActiveTab(newTab);
  router.push(`/super-admin?tab=${newTab}`, { scroll: false });
@@ -366,15 +368,15 @@ export function SuperAdminDashboard({
  </div>
  )}
 
- {/* Sub-Tab Navigation Bar */}
- <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 rounded-2xl text-[11px] font-extrabold text-slate-600 border border-slate-200/80">
+ {/* Sub-Tab Navigation Bar (All 6 tabs visible cleanly without horizontal scroll) */}
+ <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 p-1 bg-[#F1F5F9] rounded-2xl text-[11px] font-semibold text-[#64748B] border border-slate-200/80">
  <button
  type="button"
  onClick={() => handleTabChange("overview")}
- className={`py-1.5 rounded-xl transition ${
+ className={`py-1.5 px-2 rounded-xl transition whitespace-nowrap cursor-pointer ${
  activeTab === "overview"
- ? "bg-white text-indigo-600 shadow-xs"
- : "hover:text-slate-900"
+ ? "bg-white text-[#1D5CE6] shadow-xs font-bold"
+ : "hover:text-[#0F172A]"
  }`}
  >
  Overview
@@ -382,21 +384,32 @@ export function SuperAdminDashboard({
  <button
  type="button"
  onClick={() => handleTabChange("pgs")}
- className={`py-1.5 rounded-xl transition ${
+ className={`py-1.5 px-2 rounded-xl transition whitespace-nowrap cursor-pointer ${
  activeTab === "pgs"
- ? "bg-white text-indigo-600 shadow-xs"
- : "hover:text-slate-900"
+ ? "bg-white text-[#1D5CE6] shadow-xs font-bold"
+ : "hover:text-[#0F172A]"
  }`}
  >
  PGs ({pgsList.length})
  </button>
  <button
  type="button"
+ onClick={() => handleTabChange("directory")}
+ className={`py-1.5 px-2 rounded-xl transition whitespace-nowrap cursor-pointer ${
+ activeTab === "directory"
+ ? "bg-white text-[#1D5CE6] shadow-xs font-bold"
+ : "hover:text-[#0F172A]"
+ }`}
+ >
+ Directory
+ </button>
+ <button
+ type="button"
  onClick={() => handleTabChange("broadcast")}
- className={`py-1.5 rounded-xl transition ${
+ className={`py-1.5 px-2 rounded-xl transition whitespace-nowrap cursor-pointer ${
  activeTab === "broadcast"
- ? "bg-white text-indigo-600 shadow-xs"
- : "hover:text-slate-900"
+ ? "bg-white text-[#1D5CE6] shadow-xs font-bold"
+ : "hover:text-[#0F172A]"
  }`}
  >
  Broadcast
@@ -404,10 +417,10 @@ export function SuperAdminDashboard({
  <button
  type="button"
  onClick={() => handleTabChange("billing")}
- className={`py-1.5 rounded-xl transition ${
+ className={`py-1.5 px-2 rounded-xl transition whitespace-nowrap cursor-pointer ${
  activeTab === "billing"
- ? "bg-white text-indigo-600 shadow-xs"
- : "hover:text-slate-900"
+ ? "bg-white text-[#1D5CE6] shadow-xs font-bold"
+ : "hover:text-[#0F172A]"
  }`}
  >
  Billing
@@ -415,10 +428,10 @@ export function SuperAdminDashboard({
  <button
  type="button"
  onClick={() => handleTabChange("settings")}
- className={`py-1.5 rounded-xl transition ${
+ className={`py-1.5 px-2 rounded-xl transition whitespace-nowrap cursor-pointer ${
  activeTab === "settings"
- ? "bg-white text-indigo-600 shadow-xs"
- : "hover:text-slate-900"
+ ? "bg-white text-[#1D5CE6] shadow-xs font-bold"
+ : "hover:text-[#0F172A]"
  }`}
  >
  Security
@@ -1293,6 +1306,11 @@ export function SuperAdminDashboard({
  </div>
  )}
 
+ {/* TAB: PG & TENANT CREDENTIALS DIRECTORY */}
+ {activeTab === "directory" && (
+ <PgDirectorySection pgs={pgsList} onToast={showToast} />
+ )}
+
  {/* TAB 5: SETTINGS & ACCOUNT SECURITY */}
  {activeTab === "settings" && (
  <div className="space-y-4 animate-in fade-in">
@@ -1309,7 +1327,7 @@ export function SuperAdminDashboard({
  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-slate-500 text-[11px] font-semibold border border-slate-200 shadow-2xs">
  <ShunyStaysEmblem className="w-3.5 h-3.5" rounded={true} />
  <span>Shuny Stays SaaS Engine</span>
- <span className="text-slate-400">• v2.4 Production</span>
+ <span className="text-slate-400">• v1.3 Production</span>
  </div>
  </footer>
  </div>

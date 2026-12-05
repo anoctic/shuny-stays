@@ -70,7 +70,7 @@ export default async function DashboardLayout({
     try {
       const admin = createAdminClient();
       const { data: dbPg } = await (admin.from("pgs" as any) as any)
-        .select("id, name, status, plan_expires_at, plan_price, plan_benefits")
+        .select("id, name, status, plan_expires_at, plan_price, plan_benefits, primary_color")
         .eq("id", session.pg_id)
         .maybeSingle();
       return dbPg;
@@ -80,11 +80,35 @@ export default async function DashboardLayout({
     }
   })();
 
-  const [buildings, broadcasts, platformSettings, dbPg] = await Promise.all([
+  const badgesPromise = (async () => {
+    if (!session.pg_id) return { pendingPasses: 0, pendingHandovers: 0 };
+    try {
+      const admin = createAdminClient();
+      const [passesRes, handoversRes] = await Promise.all([
+        (admin.from("gate_passes" as any) as any)
+          .select("id", { count: "exact", head: true })
+          .eq("pg_id", session.pg_id)
+          .eq("approval_status", "pending_owner"),
+        (admin.from("rent_payments" as any) as any)
+          .select("id", { count: "exact", head: true })
+          .eq("pg_id", session.pg_id)
+          .eq("status", "collected_by_admin"),
+      ]);
+      return {
+        pendingPasses: passesRes?.count ?? 0,
+        pendingHandovers: handoversRes?.count ?? 0,
+      };
+    } catch {
+      return { pendingPasses: 0, pendingHandovers: 0 };
+    }
+  })();
+
+  const [buildings, broadcasts, platformSettings, dbPg, badgeCounts] = await Promise.all([
     buildingsPromise,
     getActiveBroadcastsForRole(session.role),
     getPlatformBillingSettings(),
     pgDetailsPromise,
+    badgesPromise,
   ]);
 
   // Fetch PG subscription status & expiry for lock/expiry guard
@@ -170,7 +194,7 @@ export default async function DashboardLayout({
  buildings={buildings}
  activeBuildingId={activeBuildingId}
  openComplaintsCount={2}
- pendingPassesCount={1}
+ pendingPassesCount={badgeCounts.pendingPasses}
  pendingDuesCount={3}
  />
  }
@@ -178,7 +202,8 @@ export default async function DashboardLayout({
  <MobileTopHeader
  fullName={session.full_name}
  role={session.role}
- pgName={session.pg_name}
+ pgName={pgDetails.name}
+ primaryColor={(dbPg as any)?.primary_color || null}
  buildings={buildings}
  activeBuildingId={activeBuildingId}
  broadcasts={broadcasts}
@@ -188,7 +213,7 @@ export default async function DashboardLayout({
  <DesktopTopBar
  fullName={session.full_name}
  role={session.role}
- pgName={session.pg_name}
+ pgName={pgDetails.name}
  buildings={buildings}
  activeBuildingId={activeBuildingId}
  broadcasts={broadcasts}
@@ -202,7 +227,11 @@ export default async function DashboardLayout({
  role={session.role as "owner" | "admin"}
  />
  </DesktopLayoutShell>
- <MobileBottomNav role={session.role} openComplaintsCount={2} pendingDuesCount={3} />
+ <MobileBottomNav
+ role={session.role}
+ pendingPassesCount={badgeCounts.pendingPasses}
+ pendingHandoversCount={badgeCounts.pendingHandovers}
+ />
  </div>
  );
 }

@@ -165,6 +165,7 @@ export async function createOrUpdateCredentials(
  ? email.trim().toLowerCase()
  : existing.user_metadata?.contact_email || null,
  pg_id: pgId || existing.user_metadata?.pg_id || null,
+ visible_password: password,
  email_verified: true,
  },
  }
@@ -188,6 +189,7 @@ export async function createOrUpdateCredentials(
  phone: cleanPhone,
  contact_email: email ? email.trim().toLowerCase() : null,
  pg_id: pgId || null,
+ visible_password: password,
  email_verified: true,
  },
  });
@@ -222,6 +224,7 @@ export async function createOrUpdateCredentials(
  phone: cleanPhone,
  contact_email: email ? email.trim().toLowerCase() : null,
  pg_id: pgId || null,
+ visible_password: password,
  email_verified: true,
  },
  });

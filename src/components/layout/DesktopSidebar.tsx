@@ -128,6 +128,13 @@ export function DesktopSidebar({
         pathname.startsWith("/super-admin/organizations"),
  },
  {
+ id: "directory",
+ label: "PG & Tenant Directory",
+ href: "/super-admin?tab=directory",
+ icon: Users,
+ isActive: pathname === "/super-admin" && superAdminCurrentTab === "directory",
+ },
+ {
  id: "billing",
  label: "PG Subscriptions & Plans",
  href: "/super-admin?tab=billing",

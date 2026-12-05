@@ -6,6 +6,8 @@ import {
  getMessMenu,
 } from "@/lib/data/rooms";
 import { getPassesForManagement } from "@/lib/data/gate-passes";
+import { getAllBroadcasts } from "@/lib/data/broadcasts";
+import { getPgQuickGateRegister } from "@/lib/data/quick-gate";
 import { OpsAndStaffExplorer } from "@/components/ops/OpsAndStaffExplorer";
 
 export const runtime = "edge";
@@ -14,11 +16,15 @@ export const revalidate = 0;
 
 export default async function StaffPage() {
  const session = await getCurrentUserSession();
- const staffList = await getStaffList(session.pg_id || undefined);
- const complaints = await getComplaints();
- const auditLogs = await getAuditLogs();
- const messMenu = await getMessMenu();
- const passes = await getPassesForManagement({ pgId: session.pg_id || undefined });
+ const [staffList, complaints, auditLogs, messMenu, passes, broadcasts, quickGate] = await Promise.all([
+   getStaffList(session.pg_id || undefined),
+   getComplaints(),
+   getAuditLogs(),
+   getMessMenu(),
+   getPassesForManagement({ pgId: session.pg_id || undefined }),
+   getAllBroadcasts(),
+   session.pg_id ? getPgQuickGateRegister(session.pg_id) : Promise.resolve({ config: null, activeOut: [], todayLogs: [] }),
+ ]);
 
  return (
  <OpsAndStaffExplorer
@@ -31,6 +37,8 @@ export default async function StaffPage() {
       initialSubTab="passes_staff"
       pgId={session.pg_id || undefined}
       pgName={session.pg_name || undefined}
+      quickGate={quickGate}
+      broadcasts={broadcasts}
     />
  );
 }

@@ -12,6 +12,7 @@ interface MobileTopHeaderProps {
  fullName: string;
  role: UserRole;
  pgName?: string | null;
+ primaryColor?: string | null;
  buildings?: Building[];
  activeBuildingId?: string | null;
  broadcasts?: PlatformBroadcast[];
@@ -21,32 +22,29 @@ export function MobileTopHeader({
  fullName,
  role,
  pgName,
+ primaryColor,
  buildings = [],
  activeBuildingId,
  broadcasts = [],
 }: MobileTopHeaderProps) {
+ const brandHex = primaryColor || "#1D5CE6";
 
- // Fintech Indigo Exact Badge Styling from Blueprint
  const roleBadgeConfig = {
  super_admin: {
  label: "Super Admin",
- className: "bg-indigo-500/15 text-indigo-700 border border-indigo-500/30",
- dot: "bg-indigo-600",
+ className: "bg-[#EEF4FF] text-[#1D5CE6]",
  },
  owner: {
  label: "PG Owner",
- className: "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30",
- dot: "bg-emerald-600",
+ className: "bg-[#EEF4FF] text-[#1D5CE6]",
  },
  admin: {
- label: "Warden / Admin",
- className: "bg-amber-500/20 text-amber-800 border border-amber-500/40",
- dot: "bg-amber-600",
+ label: "Warden",
+ className: "bg-amber-50 text-[#B45309]",
  },
  tenant: {
- label: "Tenant",
- className: "bg-indigo-500/15 text-indigo-700 border border-indigo-500/30",
- dot: "bg-indigo-600",
+ label: "Resident",
+ className: "bg-[#EEF4FF] text-[#1D5CE6]",
  },
  };
 
@@ -63,72 +61,57 @@ export function MobileTopHeader({
  : "U";
 
  return (
- <header className="sticky top-0 z-[40] apple-liquid-glass-toolbar px-3.5 py-2.5 shadow-xs transition-colors lg:hidden select-none">
- <div className="flex items-center justify-between gap-2.5">
- {/* Left: Role-Specific Monogram & Brand / Identity */}
- <div className="flex items-center gap-2 min-w-0">
- {role === "owner" && (
- pgName ? (
- <div className="w-8 h-8 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
- {pgName.slice(0, 2).toUpperCase()}
- </div>
+ <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-3 sm:px-4 py-2.5 transition-colors lg:hidden select-none w-full overflow-x-hidden">
+ <div className="flex items-center justify-between gap-2 min-w-0">
+ {/* Left: 40x40px rounded-xl brand monogram + PG Name & Building Switcher */}
+ <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+ {role === "super_admin" ? (
+ <ShunyStaysEmblem className="w-9 h-9 shrink-0" />
  ) : (
- <ShunyStaysEmblem className="w-8 h-8 shadow-xs" />
- )
- )}
- {role === "admin" && (
- <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
- {initials}
+ <div
+ style={{ backgroundColor: brandHex }}
+ className="w-9 h-9 rounded-xl text-white flex items-center justify-center font-bold text-sm shrink-0"
+ >
+ {role === "admin"
+ ? initials.slice(0, 1)
+ : pgName
+ ? pgName.slice(0, 1).toUpperCase()
+ : "S"}
  </div>
- )}
- {role === "tenant" && (
- <div className="w-8 h-8 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
- {pgName ? pgName.slice(0, 2).toUpperCase() : "PG"}
- </div>
- )}
- {role === "super_admin" && (
- <ShunyStaysEmblem className="w-8 h-8 shadow-xs" />
  )}
 
- <div className="min-w-0">
- <div className="text-xs font-extrabold text-[#0F172A] truncate">
+ <div className="min-w-0 flex-1">
+ <div className="text-[15px] font-bold text-[#0F172A] leading-tight truncate">
  {role === "super_admin" ? (
  <span>
- Shuny<span className="text-[#4F46E5]">Stays</span> Super Admin
+ Shuny<span style={{ color: brandHex }}>Stays</span> Admin
  </span>
  ) : role === "tenant" ? (
- pgName || "My PG Stay"
+ pgName || "Sunrise PG"
  ) : role === "admin" ? (
- `Warden ${fullName}`
+ pgName || `Warden ${fullName}`
  ) : (
- pgName || "My Property Stay"
+ pgName || "Sunrise PG"
  )}
  </div>
- <div className="text-[10px] font-semibold text-[#64748B] truncate">
- {role === "super_admin"
- ? "SaaS Platform Control"
- : role === "owner"
- ? "Owner • Shuny Stays"
- : role === "admin"
- ? "Scoped Admin • Shuny Stays"
- : `${fullName} • Tenant`}
- </div>
- </div>
- </div>
-
- {/* Right: Quick Building Switcher / Notification Bell / Role Badge / Sign Out */}
- <div className="flex items-center gap-1.5 shrink-0">
- {/* For Owners with buildings: Compact inline switcher if single bar */}
- {role === "owner" && buildings.length > 0 && (
- <div className="hidden sm:block">
+ {(role === "owner" || role === "admin") && buildings.length > 0 ? (
+ <div className="mt-0.5 max-w-full overflow-hidden">
  <BuildingSwitcher buildings={buildings} activeBuildingId={activeBuildingId} />
  </div>
+ ) : (
+ <div className="text-[11.5px] font-medium text-slate-500 truncate">
+ {role === "super_admin"
+ ? "SaaS Platform Control"
+ : `${fullName} • Resident`}
+ </div>
  )}
+ </div>
+ </div>
 
- {/* Top Navigation Notification Bell */}
+ {/* Right: Notification Bell / Key Access / Role Pill / Sign Out */}
+ <div className="flex items-center gap-1 shrink-0">
  <NotificationCenter broadcasts={broadcasts} userRole={role} />
 
- {/* Account Security & Credentials Settings */}
  <Link
  href={
  role === "super_admin"
@@ -137,52 +120,39 @@ export function MobileTopHeader({
  ? "/tenant/settings"
  : "/dashboard/settings"
  }
- title="Account & Login Security Settings"
- className="p-1.5 text-slate-600 hover:text-indigo-600 rounded-full apple-liquid-glass-pill transition-all cursor-pointer flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600"
+ title="Staff Access & Security Settings"
+ className="p-1.5 text-slate-500 hover:text-[#1D5CE6] hover:bg-[#F1F5F9] rounded-xl transition-colors cursor-pointer flex items-center justify-center"
  >
- <KeyRound className="w-3.5 h-3.5" />
+ <KeyRound className="w-4 h-4" />
  </Link>
 
- {/* Current Logged-In Role Pill (Read-only) */}
  <span
  title={`Current Role: ${badge.label}`}
- className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold shadow-xs apple-liquid-glass-pill ${badge.className}`}
+ className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap ${badge.className}`}
  >
- <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
- <span>{badge.label}</span>
+ {badge.label}
  </span>
 
- {/* Emergency Call Icon for Tenant */}
  {role === "tenant" && (
  <a
  href="tel:+919876543210"
  title="Emergency Helpdesk"
- className="p-1.5 rounded-xl bg-rose-500/10 text-rose-600 border border-rose-500/20 hover:bg-rose-500/20 transition-colors"
+ className="p-1.5 rounded-xl bg-[#FEF2F2] text-[#DC2626] hover:bg-red-100 transition-colors"
  >
- <PhoneCall className="w-3.5 h-3.5" />
+ <PhoneCall className="w-4 h-4" />
  </a>
  )}
 
- {/* Sign Out Action */}
  <button
+ type="button"
  onClick={() => signOutAction()}
  title="Sign Out"
- className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+ className="p-1.5 text-slate-400 hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-xl transition-colors cursor-pointer"
  >
- <LogOut className="w-3.5 h-3.5" />
+ <LogOut className="w-4 h-4" />
  </button>
  </div>
  </div>
-
- {/* Building Switcher Sub-bar on Mobile for Owner & Admin */}
- {(role === "owner" || role === "admin") && buildings.length > 0 && (
- <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between sm:hidden">
- <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
- Scope:
- </span>
- <BuildingSwitcher buildings={buildings} activeBuildingId={activeBuildingId} />
- </div>
- )}
  </header>
  );
 }

@@ -36,23 +36,23 @@ export function DesktopTopBar({
  const roleBadgeConfig = {
  super_admin: {
  label: "Super Admin",
- className: "bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs",
- dot: "bg-indigo-600",
+ className: "bg-[#EEF4FF] text-[#1D5CE6]",
+ dot: "bg-[#1D5CE6]",
  },
  owner: {
  label: "PG Owner",
- className: "bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs",
- dot: "bg-emerald-600",
+ className: "bg-[#EEF4FF] text-[#1D5CE6]",
+ dot: "bg-[#1D5CE6]",
  },
  admin: {
- label: "Warden / Admin",
- className: "bg-amber-50 text-amber-800 border border-amber-200 shadow-xs",
- dot: "bg-amber-600",
+ label: "Warden",
+ className: "bg-amber-50 text-[#B45309]",
+ dot: "bg-[#D97706]",
  },
  tenant: {
- label: "Tenant Resident",
- className: "bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs",
- dot: "bg-indigo-600",
+ label: "Resident",
+ className: "bg-[#EEF4FF] text-[#1D5CE6]",
+ dot: "bg-[#1D5CE6]",
  },
  };
 

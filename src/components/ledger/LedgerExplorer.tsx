@@ -11,6 +11,8 @@ import {
  ShieldCheck,
  AlertTriangle,
  ArrowRight,
+ ArrowDownLeft,
+ FileText,
  Clock,
  Banknote,
  Sparkles,
@@ -100,6 +102,8 @@ export function LedgerExplorer({
 
  const pendingHandoverTotal = pendingHandovers.reduce((acc, r) => acc + r.amount, 0);
  const rentCollectedTotal = settledPayments.reduce((acc, r) => acc + r.amount, 0);
+ const expectedTotal = rentCollectedTotal + pendingHandoverTotal;
+ const collectedPct = expectedTotal > 0 ? Math.round((rentCollectedTotal / expectedTotal) * 100) : 0;
 
  // Security deposits sum (actual collected held amounts, including partial advances)
  const totalSecurityDeposits = deposits.reduce((acc, d) => {
@@ -118,123 +122,89 @@ export function LedgerExplorer({
  .reduce((acc, r) => acc + r.amount, 0);
 
  return (
- <div className="space-y-3.5 pb-6">
+ <div className="space-y-4 pb-6">
  {/* Toast Alert */}
  {toastMsg && (
- <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-slate-700 backdrop-blur-md animate-in fade-in flex items-center gap-1.5">
- <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+ <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl flex items-center gap-1.5">
+ <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9F61]" />
  <span>{toastMsg}</span>
  </div>
  )}
 
  {/* ========================================================================= */}
- {/* OWNER VIEW: 3 KPI CARDS + TABS */}
+ {/* OWNER VIEW: SUNRISE PG LEDGER */}
  {/* ========================================================================= */}
  {isOwner ? (
  <>
- {/* 1. 4 Clean SaaS KPI Cards (2 cols mobile, 4 cols desktop) */}
- <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
- {/* KPI 1: Rent Collected */}
- <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between hover:border-emerald-300 transition">
- <div className="flex items-center justify-between">
- <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
- Rent Collected
+ <div className="flex items-center justify-between gap-2">
+ <h1 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
+ Ledger
+ </h1>
  </div>
- <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
- Settled
- </span>
- </div>
- <div className="mt-2">
- <div className="text-xl md:text-2xl font-black text-emerald-600 tabular-nums">
+
+ {/* 1. 2x2 Sunrise PG KPI Grid */}
+ <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="text-[12px] font-medium text-[#64748B]">Rent Collected</div>
+ <div className="text-[22px] font-bold text-[#0D9F61] tabular-nums mt-1 leading-tight">
  ₹{rentCollectedTotal.toLocaleString("en-IN")}
  </div>
- <div className="text-[10px] text-slate-400 mt-0.5">
- {settledPayments.length} Invoices Banked
- </div>
+ <div className="text-[12px] font-medium text-[#64748B] mt-1 tabular-nums">
+ {settledPayments.length} settled
  </div>
  </div>
 
- {/* KPI 2: Pending Cash Handover from Admin */}
- <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between hover:border-amber-300 transition">
- <div className="flex items-center justify-between">
- <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
- Staff Cash Handover
- </div>
- <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
- Pending
- </span>
- </div>
- <div className="mt-2">
- <div className="text-xl md:text-2xl font-black text-amber-600 tabular-nums">
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="text-[12px] font-medium text-[#64748B]">Staff Cash Handover</div>
+ <div className="text-[22px] font-bold text-[#D97706] tabular-nums mt-1 leading-tight">
  ₹{pendingHandoverTotal.toLocaleString("en-IN")}
  </div>
- <div className="text-[10px] text-slate-400 mt-0.5">
- {pendingHandovers.length} Desk Collections
- </div>
+ <div className="text-[12px] font-medium text-[#D97706] mt-1 tabular-nums">
+ {pendingHandovers.length} to confirm
  </div>
  </div>
 
- {/* KPI 3: Security Deposit Held — Refundable */}
- <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition">
- <div className="flex items-center justify-between">
- <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
- Security Deposits Held
- </div>
- <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
- Trust
- </span>
- </div>
- <div className="mt-2">
- <div className="text-xl md:text-2xl font-black text-indigo-600 tabular-nums">
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="text-[12px] font-medium text-[#64748B]">Deposits Held</div>
+ <div className="text-[22px] font-bold text-[#1D5CE6] tabular-nums mt-1 leading-tight">
  ₹{totalSecurityDeposits.toLocaleString("en-IN")}
  </div>
- <div className="text-[10px] text-slate-400 mt-0.5">
- 100% Refundable Trust
+ <div className="text-[12px] font-medium text-[#64748B] mt-1">
+ Refundable trust
+ </div>
+ </div>
+
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+ <div className="text-[12px] font-medium text-[#64748B]">Expected Total</div>
+ <div className="text-[22px] font-bold text-[#0F172A] tabular-nums mt-1 leading-tight">
+ ₹{expectedTotal.toLocaleString("en-IN")}
+ </div>
+ <div className="text-[12px] font-medium text-[#64748B] mt-1 tabular-nums">
+ {collectedPct}% collected
  </div>
  </div>
  </div>
 
- {/* KPI 4: Total Expected Pipeline */}
- <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between hover:border-slate-300 transition">
- <div className="flex items-center justify-between">
- <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
- Expected Month Total
- </div>
- <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
- Pipeline
- </span>
- </div>
- <div className="mt-2">
- <div className="text-xl md:text-2xl font-black text-slate-900 tabular-nums">
- ₹{(rentCollectedTotal + pendingHandoverTotal).toLocaleString("en-IN")}
- </div>
- <div className="text-[10px] text-slate-400 mt-0.5">
- {rentPayments.length} Total Registered Payments
- </div>
- </div>
- </div>
- </div>
-
- {/* Sub-Navigation Tabs */}
- <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200/90">
+ {/* Segmented Sub-tabs: Rent & Handovers vs Security Deposits */}
+ <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#F1F5F9]">
  <button
  type="button"
  onClick={() => setActiveTab("rent")}
- className={`py-2 rounded-xl text-xs font-extrabold transition ${
+ className={`py-2 rounded-xl text-[13px] font-semibold transition cursor-pointer ${
  activeTab === "rent"
- ? "bg-[#4F46E5] text-white shadow-xs"
- : "text-slate-600 hover:text-slate-900"
+ ? "bg-white text-[#0F172A] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- Rent & Handovers ({rentPayments.length})
+ Rent &amp; Handovers
  </button>
  <button
  type="button"
  onClick={() => setActiveTab("deposits")}
- className={`py-2 rounded-xl text-xs font-extrabold transition ${
+ className={`py-2 rounded-xl text-[13px] font-semibold transition cursor-pointer ${
  activeTab === "deposits"
- ? "bg-[#4F46E5] text-white shadow-xs"
- : "text-slate-600 hover:text-slate-900"
+ ? "bg-white text-[#0F172A] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
  Security Deposits ({deposits.length})
@@ -243,112 +213,92 @@ export function LedgerExplorer({
 
  {/* TAB 1: RENT & HANDOVERS */}
  {activeTab === "rent" && (
- <div className="space-y-3.5">
- {/* 2. Pending Cash Handover List with 1-Tap Confirm Cash Received */}
- <div className="space-y-2">
- <div className="flex items-center justify-between px-0.5">
- <h3 className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
- <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
- <span>Pending Staff Cash Handovers ({pendingHandovers.length})</span>
- </h3>
- <span className="text-[10px] font-bold text-amber-700">Warden Cash Desk</span>
- </div>
+ <div className="space-y-4">
+ {/* CASH FROM STAFF Section */}
+ <div className="space-y-2.5">
+ <h2 className="text-[12px] font-bold uppercase tracking-wider text-[#64748B] px-0.5">
+ CASH FROM STAFF ({pendingHandovers.length})
+ </h2>
 
  {pendingHandovers.length === 0 ? (
- <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center text-xs text-slate-400">
- All cash collections from warden desk have been settled!
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4 text-center text-[13px] text-[#64748B]">
+ All cash collections from staff desk have been confirmed.
  </div>
  ) : (
- <div className="space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-3.5">
+ <div className="space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3">
  {pendingHandovers.map((item) => (
  <div
  key={item.id}
- className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2.5 shadow-sm hover:border-amber-300 transition"
+ className="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3"
  >
- <div className="flex items-center justify-between">
- <div>
- <span className="text-xs font-extrabold text-slate-900 block">
- {item.tenantName}
- </span>
- <span className="text-[10px] text-slate-400">
- {item.room} • Mode: <strong className="text-slate-700">{item.paymentMode.toUpperCase()}</strong>
- </span>
+ <div className="flex items-start justify-between gap-2">
+ <div className="min-w-0">
+ <div className="text-[15px] font-semibold text-[#0F172A] truncate">
+ {item.collectedByName || "Warden"}
  </div>
- <div className="text-right">
- <span className="text-sm font-black text-slate-900 tabular-nums">
+ <div className="text-[12.5px] text-[#64748B] mt-0.5">
+ {item.tenantName} · {item.room} · {item.collectedAt}
+ </div>
+ </div>
+ <div className="text-[17px] font-bold text-[#D97706] tabular-nums shrink-0">
  ₹{item.amount.toLocaleString("en-IN")}
- </span>
- <span className="text-[10px] text-amber-600 font-bold block">
- Pending Handover
- </span>
  </div>
  </div>
-
- {/* Alert banner matching exact spec: Collected by [Admin] • Collect ₹X from Admin */}
- <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 flex items-center justify-between gap-2">
- <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-950">
- <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
- <span>Collected by {item.collectedByName} • Collect ₹{item.amount.toLocaleString("en-IN")} from {item.collectedByName}</span>
- </div>
- </div>
-
- <div className="pt-1.5 flex items-center justify-between gap-2">
- <span className="text-[10px] text-slate-400 flex items-center gap-1">
- <Clock className="w-3 h-3 text-slate-400" />
- {item.collectedAt}
- </span>
 
  <button
  type="button"
  disabled={isProcessingId === item.id}
  onClick={() => handleConfirmHandover(item)}
- className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs active:scale-95 transition cursor-pointer"
+ className="w-full py-2.5 rounded-xl bg-[#0D9F61] hover:bg-emerald-700 text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.99] cursor-pointer"
  >
- <CheckCircle2 className="w-3.5 h-3.5" />
- <span>{isProcessingId === item.id ? "Settling..." : "Confirm Cash Received"}</span>
+ <CheckCircle2 className="w-4 h-4" />
+ <span>{isProcessingId === item.id ? "Confirming..." : "Confirm Cash Received"}</span>
  </button>
- </div>
  </div>
  ))}
  </div>
  )}
  </div>
 
- {/* 3. Settled Payment & Auto-Invoice Audit History */}
- <div className="space-y-2">
- <h3 className="text-xs font-extrabold text-slate-900 px-0.5">
- Settled Payments & Auto-Invoices ({settledPayments.length})
- </h3>
+ {/* PAYMENTS Section */}
+ <div className="space-y-2.5">
+ <h2 className="text-[12px] font-bold uppercase tracking-wider text-[#64748B] px-0.5">
+ PAYMENTS ({settledPayments.length})
+ </h2>
 
- {/* Mobile View (< lg) */}
- <div className="space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-3.5 lg:hidden">
+ {settledPayments.length === 0 ? (
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4 text-center text-[13px] text-[#64748B]">
+ No settled payments yet.
+ </div>
+ ) : (
+ <div className="bg-white border border-slate-200/80 rounded-2xl divide-y divide-slate-100 overflow-hidden">
  {settledPayments.map((inv) => (
  <div
  key={inv.id}
- className="bg-white border border-slate-200/90 rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm hover:border-slate-300 transition"
+ className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition"
  >
- <div>
- <div className="flex items-center gap-2">
- <span className="text-xs font-extrabold text-slate-900">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="w-9 h-9 rounded-full bg-[#ECFDF5] text-[#0D9F61] flex items-center justify-center shrink-0">
+ <ArrowDownLeft className="w-4 h-4" />
+ </div>
+ <div className="min-w-0">
+ <div className="text-[14.5px] font-semibold text-[#0F172A] truncate">
  {inv.tenantName}
- </span>
- <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
- Settled
- </span>
  </div>
- <div className="text-[10px] text-slate-400 mt-0.5">
- {inv.room} • {inv.paymentMode.toUpperCase()} • <span className="font-mono">{inv.id}</span>
+ <div className="text-[12px] text-[#64748B] truncate tabular-nums">
+ Rent · {inv.paymentMode.toUpperCase()} · {inv.collectedAt} · {inv.collectedByName || "Owner"}
+ </div>
  </div>
  </div>
 
- <div className="flex items-center gap-2 shrink-0">
- <span className="text-xs font-black text-slate-900 tabular-nums">
+ <div className="flex items-center gap-2.5 shrink-0">
+ <span className="text-[15px] font-bold text-[#0F172A] tabular-nums">
  ₹{inv.amount.toLocaleString("en-IN")}
  </span>
 
  <RentReceiptModal
- pgName="Royal Stay PG"
- primaryColor="#4F46E5"
+ pgName="Sunrise PG"
+ primaryColor="#1D5CE6"
  tenantName={inv.tenantName}
  roomNumber={inv.room}
  invoiceNumber={inv.id}
@@ -357,9 +307,10 @@ export function LedgerExplorer({
  triggerButton={
  <button
  type="button"
- className="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] text-[10px] font-extrabold border border-indigo-200 transition cursor-pointer"
+ title="View Payment Receipt"
+ className="p-2 rounded-xl bg-[#EEF4FF] hover:bg-blue-100 text-[#1D5CE6] transition cursor-pointer"
  >
- Invoice PDF
+ <FileText className="w-4 h-4" />
  </button>
  }
  />
@@ -367,68 +318,7 @@ export function LedgerExplorer({
  </div>
  ))}
  </div>
-
- {/* Widescreen Desktop Table (>= lg) */}
- <div className="hidden lg:block overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
- <div className="overflow-x-auto">
- <table className="w-full text-left text-xs">
- <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-extrabold tracking-wider">
- <tr>
- <th scope="col" className="px-4 py-3.5">Resident</th>
- <th scope="col" className="px-4 py-3.5">Room & Bed</th>
- <th scope="col" className="px-4 py-3.5">Payment Mode & ID</th>
- <th scope="col" className="px-4 py-3.5">Settled Date</th>
- <th scope="col" className="px-4 py-3.5">Status</th>
- <th scope="col" className="px-4 py-3.5 text-right">Amount</th>
- <th scope="col" className="px-4 py-3.5 text-right">Invoice PDF</th>
- </tr>
- </thead>
- <tbody className="divide-y divide-slate-100">
- {settledPayments.map((inv) => (
- <tr key={inv.id} className="hover:bg-slate-50 transition">
- <td className="px-4 py-3.5">
- <span className="font-extrabold text-slate-900 block">{inv.tenantName}</span>
- <span className="text-[10px] text-slate-400 font-mono">ID: {inv.tenantId}</span>
- </td>
- <td className="px-4 py-3.5 font-bold text-slate-700">{inv.room}</td>
- <td className="px-4 py-3.5">
- <span className="font-semibold text-slate-800 uppercase text-[11px]">{inv.paymentMode}</span>
- <span className="text-[10px] text-slate-400 font-mono block">{inv.id}</span>
- </td>
- <td className="px-4 py-3.5 text-slate-500 text-[11px]">{inv.collectedAt}</td>
- <td className="px-4 py-3.5">
- <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
- Settled
- </span>
- </td>
- <td className="px-4 py-3.5 text-right font-black text-slate-900 tabular-nums text-xs">
- ₹{inv.amount.toLocaleString("en-IN")}
- </td>
- <td className="px-4 py-3.5 text-right">
- <RentReceiptModal
- pgName="Royal Stay PG"
- primaryColor="#4F46E5"
- tenantName={inv.tenantName}
- roomNumber={inv.room}
- invoiceNumber={inv.id}
- amount={`₹${inv.amount.toLocaleString("en-IN")}`}
- dueDate={inv.collectedAt}
- triggerButton={
- <button
- type="button"
- className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] text-[10.5px] font-extrabold border border-indigo-200 transition cursor-pointer"
- >
- Invoice PDF
- </button>
- }
- />
- </td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- </div>
+ )}
  </div>
  </div>
  )}

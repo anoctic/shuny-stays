@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import {
  AlertCircle,
  CheckCircle2,
+ CheckCheck,
+ CloudUpload,
  Building2,
  Lock,
  Calendar,
@@ -328,38 +330,34 @@ export function AttendanceSheet({
  };
 
  const isViewingPastDate = selectedDate !== fallbackToday;
+ const totalResidentsCount = presentCnt + passCnt + absentCnt;
+ const presentPct = totalResidentsCount > 0 ? (presentCnt / totalResidentsCount) * 100 : 0;
+ const passPct = totalResidentsCount > 0 ? (passCnt / totalResidentsCount) * 100 : 0;
+ const absentPct = totalResidentsCount > 0 ? (absentCnt / totalResidentsCount) * 100 : 0;
 
  return (
- <div className="space-y-3.5 pb-20">
- {/* 0. Attendance History Date Switcher Bar */}
- <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+ <div className="space-y-4 pb-24">
+ {/* 0. Sunrise PG Header Row: Attendance + Date Filter Pills */}
+ <div className="flex flex-wrap items-center justify-between gap-2.5">
  <div className="flex items-center gap-2">
- <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
- <History className="w-4 h-4" />
- </div>
- <div>
- <div className="text-xs font-black text-slate-900 flex items-center gap-1.5">
- <span>{isViewingPastDate ? "Attendance History" : "Today's Roll Call"}</span>
+ <h1 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
+ Attendance
+ </h1>
  {isViewingPastDate && (
- <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-black">
+ <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-[#B45309] text-xs font-semibold tabular-nums">
  {formatDeterministicDate(`${selectedDate}T12:00:00Z`)}
  </span>
  )}
- </div>
- <p className="text-[10px] text-slate-500">
- Select any date to inspect past resident attendance or mark roll call
- </p>
- </div>
  </div>
 
  <div className="flex items-center gap-1.5 flex-wrap">
  <button
  type="button"
  onClick={() => handleDateChange(fallbackToday)}
- className={`px-2.5 py-1.5 rounded-xl text-[10.5px] font-black border transition ${
+ className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
  selectedDate === fallbackToday
- ? "bg-indigo-600 text-white border-indigo-600"
- : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+ ? "bg-[#0F172A] text-white"
+ : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-50"
  }`}
  >
  Today
@@ -367,60 +365,85 @@ export function AttendanceSheet({
  <button
  type="button"
  onClick={() => handleDateChange(getYesterdayStr())}
- className={`px-2.5 py-1.5 rounded-xl text-[10.5px] font-black border transition ${
+ className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
  selectedDate === getYesterdayStr()
- ? "bg-indigo-600 text-white border-indigo-600"
- : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+ ? "bg-[#0F172A] text-white"
+ : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-50"
  }`}
  >
  Yesterday
  </button>
- <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1">
- <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+ <div className="flex items-center gap-1.5 bg-white border border-slate-200/80 rounded-full px-3 py-1">
+ <Calendar className="w-3.5 h-3.5 text-[#1D5CE6]" />
  <input
  type="date"
  value={selectedDate}
  max={fallbackToday}
  onChange={(e) => handleDateChange(e.target.value)}
- className="text-[11px] font-black text-slate-900 bg-transparent focus:outline-hidden"
+ className="text-xs font-semibold text-[#0F172A] bg-transparent focus:outline-hidden tabular-nums"
  aria-label="Select Attendance History Date"
  />
  </div>
- {loadingHistory && <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />}
+ {loadingHistory && <RefreshCw className="w-4 h-4 animate-spin text-[#1D5CE6]" />}
  </div>
  </div>
 
- {/* 1. Daily Roll Call Summary Header Card */}
- <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-2">
+ {/* 1. Sunrise PG Summary Card: 4-Column Metric Bar + Multi-Segment Progress Bar */}
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3">
+ <div className="grid grid-cols-4 gap-2 text-center">
  <div>
- <div className="text-xs font-extrabold text-slate-900">Daily Bed Roll Call</div>
- <div className="text-[10px] text-slate-400">Auto-detects active Day & Night passes</div>
+ <div className="text-[18px] font-bold text-[#0D9F61] tabular-nums leading-tight">
+ {presentCnt}
  </div>
- <div className="flex items-center gap-1 text-[10px] font-extrabold tabular-nums">
- <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
- {presentCnt} Present
- </span>
- <span className="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
- {passCnt} Pass
- </span>
- <span className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
- {absentCnt} Absent
- </span>
+ <div className="text-[11px] font-medium text-[#64748B] mt-0.5">Present</div>
+ </div>
+ <div>
+ <div className="text-[18px] font-bold text-[#1D5CE6] tabular-nums leading-tight">
+ {passCnt}
+ </div>
+ <div className="text-[11px] font-medium text-[#64748B] mt-0.5">On Pass</div>
+ </div>
+ <div>
+ <div className="text-[18px] font-bold text-[#DC2626] tabular-nums leading-tight">
+ {absentCnt}
+ </div>
+ <div className="text-[11px] font-medium text-[#64748B] mt-0.5">Absent</div>
+ </div>
+ <div>
+ <div className="text-[18px] font-bold text-[#64748B] tabular-nums leading-tight">
+ 0
+ </div>
+ <div className="text-[11px] font-medium text-[#64748B] mt-0.5">Not Marked</div>
+ </div>
+ </div>
+
+ <div className="h-2 rounded-full bg-[#F1F5F9] overflow-hidden flex">
+ {presentPct > 0 && (
+ <div style={{ width: `${presentPct}%` }} className="bg-[#0D9F61] transition-all" />
+ )}
+ {passPct > 0 && (
+ <div style={{ width: `${passPct}%` }} className="bg-[#1D5CE6] transition-all" />
+ )}
+ {absentPct > 0 && (
+ <div style={{ width: `${absentPct}%` }} className="bg-[#DC2626] transition-all" />
+ )}
  </div>
  </div>
 
  {/* 2. Building Switcher Tabs */}
- <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+ <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
  {!isAdminScoped && (
  <button
+ type="button"
  onClick={() => setSelectedBuildingId("all")}
- className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 border transition ${
+ className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold shrink-0 transition cursor-pointer ${
  selectedBuildingId === "all"
- ? "bg-indigo-600 text-white border-transparent shadow-xs"
- : "bg-white text-slate-800 border-slate-200"
+ ? "bg-[#0F172A] text-white"
+ : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
  }`}
  >
- All Buildings
+ <Building2 className="w-3.5 h-3.5" />
+ <span>All Buildings</span>
  </button>
  )}
 
@@ -431,15 +454,16 @@ export function AttendanceSheet({
  return (
  <button
  key={b.building_id}
+ type="button"
  onClick={() => {
  if (!locked) setSelectedBuildingId(b.building_id);
  }}
- className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 flex items-center gap-1 border transition ${
+ className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold shrink-0 transition cursor-pointer ${
  selected
- ? "bg-indigo-600 text-white border-transparent shadow-xs"
+ ? "bg-[#0F172A] text-white"
  : locked
- ? "opacity-50 bg-slate-100 text-slate-400 border-slate-200"
- : "bg-white text-slate-800 border-slate-200"
+ ? "opacity-50 bg-slate-100 text-slate-400 border border-slate-200"
+ : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
  }`}
  >
  <span>{b.building_name}</span>
@@ -449,99 +473,96 @@ export function AttendanceSheet({
  })}
  </div>
 
- {/* 3. Building Sections -> Floor Sections -> Occupied Bed Rows */}
- <div className="space-y-3.5">
+ {/* 3. Building Sections -> Floor Sections -> Resident Attendance Cards */}
+ <div className="space-y-4">
  {filteredBuildings.map((building) => (
- <div
- key={building.building_id}
- className="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden"
- >
- {/* Building Header */}
- <div className="px-3.5 py-2.5 bg-slate-900 text-white flex items-center justify-between">
- <span className="text-xs font-extrabold">{building.building_name}</span>
- <span className="text-[10px] text-slate-300">
- {building.floors.length} Floors • {building.gender_type}
- </span>
- </div>
-
- {/* Floors List */}
- <div className="p-3.5 space-y-3">
+ <div key={building.building_id} className="space-y-3">
  {building.floors.map((floor) => {
- const flPresent = floor.beds.filter(
- (bed) => (bedStatuses[bed.bed_id]?.status || bed.status) === "present"
- ).length;
+ const remainingCount = floor.beds.filter((bed) => {
+ const cur = bedStatuses[bed.bed_id]?.status || bed.status;
+ return cur !== "present" && cur !== "day_pass" && cur !== "night_pass";
+ }).length;
 
  return (
- <div key={floor.floor_id} className="space-y-2">
- {/* Floor Sub-header */}
- <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80">
- <span className="text-[11px] font-extrabold text-slate-900">
- {floor.floor_name}{" "}
- <span className="text-emerald-700">
- ({flPresent}/{floor.beds.length} Present)
- </span>
- </span>
+ <div key={floor.floor_id} className="space-y-2.5">
+ {/* Floor Header Row: BLOCK A · FLOOR 1 + Mark Remaining Present (X) */}
+ <div className="flex items-center justify-between gap-2 px-0.5">
+ <h2 className="text-[12px] font-bold uppercase tracking-wider text-[#64748B] truncate">
+ {building.building_name} · {floor.floor_name}
+ </h2>
  <button
  type="button"
  onClick={() => handleMarkFloorRemainingPresent(floor.beds)}
- className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9.5px] font-extrabold border border-emerald-200 active:scale-95 transition"
+ className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] hover:bg-emerald-100 text-[#0D9F61] text-xs font-semibold transition active:scale-95 cursor-pointer shrink-0 tabular-nums"
  >
- Mark Remaining Present
+ <CheckCheck className="w-3.5 h-3.5" />
+ <span>Mark Remaining Present ({remainingCount})</span>
  </button>
  </div>
 
- {/* Beds on Floor: 1 col mobile, 2 col md, 3 col lg, 4 col xl */}
  {floor.beds.length === 0 ? (
- <p className="text-[10.5px] text-slate-400 px-2">
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4 text-[13px] text-slate-500">
  No occupied beds on this floor.
- </p>
+ </div>
  ) : (
- <div className="space-y-2 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-3">
+ <div className="space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3">
  {floor.beds.map((bed) => {
  const st = bedStatuses[bed.bed_id]?.status || bed.status;
  const hasPass = bed.active_pass_type != null;
+ const initials = bed.tenant_name
+ .split(" ")
+ .map((n) => n[0])
+ .join("")
+ .slice(0, 2)
+ .toUpperCase();
 
  return (
  <div
  key={bed.bed_id}
- className="p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2 hover:border-slate-300 transition flex flex-col justify-between"
+ className="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-3"
  >
- <div className="flex items-center justify-between">
- <div>
- <div className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+ <div className="flex items-center justify-between gap-2">
+ <div className="flex items-center gap-2.5 min-w-0">
+ <div className="w-10 h-10 rounded-full bg-[#EEF4FF] text-[#1D5CE6] flex items-center justify-center font-bold text-sm shrink-0">
+ {initials}
+ </div>
+ <div className="min-w-0">
+ <div className="text-[15px] font-semibold text-[#0F172A] truncate flex items-center gap-1.5">
  <span>{bed.tenant_name}</span>
  {savingBedIds[bed.bed_id] && (
- <span className="text-[9px] font-bold text-indigo-600 animate-pulse">
+ <span className="text-[11px] font-semibold text-[#1D5CE6] animate-pulse">
  Syncing...
  </span>
  )}
  </div>
- <div className="text-[10px] text-slate-400">
- Room {bed.room_number} • {bed.bed_name}
+ <div className="text-[12.5px] text-[#64748B] tabular-nums">
+ Room {bed.room_number} · {bed.bed_name}
  </div>
  </div>
+ </div>
+
  {hasPass && (
  <span
- className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
+ className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
  bed.active_pass_type === "day_pass"
- ? "bg-amber-50 text-amber-700 border border-amber-200"
- : "bg-indigo-50 text-indigo-700 border border-indigo-200"
+ ? "bg-amber-50 text-[#B45309]"
+ : "bg-[#EEF4FF] text-[#1D5CE6]"
  }`}
  >
- Active {bed.active_pass_type === "day_pass" ? "Day Pass" : "Night Pass"}
+ {bed.active_pass_type === "day_pass" ? "Day Pass" : "Night Pass"}
  </span>
  )}
  </div>
 
- {/* 4 Quick-Tap Attendance Status Pills */}
- <div className="grid grid-cols-4 gap-1">
+ {/* 4-Column Status Button Grid */}
+ <div className="grid grid-cols-4 gap-1.5">
  <button
  type="button"
  onClick={() => handleStatusChange(bed, "present")}
- className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
+ className={`py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer ${
  st === "present"
- ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
- : "bg-white text-slate-600 border-slate-200 hover:text-slate-900"
+ ? "bg-[#0D9F61] text-white"
+ : "bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
  Present
@@ -550,10 +571,10 @@ export function AttendanceSheet({
  <button
  type="button"
  onClick={() => handleStatusChange(bed, "absent")}
- className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
+ className={`py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer ${
  st === "absent"
- ? "bg-rose-600 text-white border-rose-600 shadow-xs"
- : "bg-white text-slate-600 border-slate-200 hover:text-slate-900"
+ ? "bg-[#DC2626] text-white"
+ : "bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
  Absent
@@ -562,10 +583,10 @@ export function AttendanceSheet({
  <button
  type="button"
  onClick={() => handleStatusChange(bed, "day_pass")}
- className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
+ className={`py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer ${
  st === "day_pass"
- ? "bg-amber-500 text-slate-950 border-amber-500 shadow-xs"
- : "bg-white text-slate-600 border-slate-200 hover:text-slate-900"
+ ? "bg-[#D97706] text-white"
+ : "bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
  Day Pass
@@ -574,10 +595,10 @@ export function AttendanceSheet({
  <button
  type="button"
  onClick={() => handleStatusChange(bed, "night_pass")}
- className={`py-1.5 rounded-lg text-[9.5px] font-extrabold border transition cursor-pointer ${
+ className={`py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer ${
  st === "night_pass"
- ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
- : "bg-white text-slate-600 border-slate-200 hover:text-slate-900"
+ ? "bg-[#1D5CE6] text-white"
+ : "bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
  Night Pass
@@ -592,38 +613,35 @@ export function AttendanceSheet({
  );
  })}
  </div>
- </div>
  ))}
  </div>
 
  {/* Error Toast */}
  {saveErrorMsg && (
- <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2 shadow-sm">
- <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+ <div className="p-3 rounded-2xl bg-[#FEF2F2] border border-red-200 text-[#DC2626] text-xs font-semibold flex items-center gap-2">
+ <AlertCircle className="w-4 h-4 shrink-0" />
  <span>{saveErrorMsg}</span>
  </div>
  )}
 
  {/* Save Success Toast */}
  {saveSuccessMsg && (
- <div className="p-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold flex items-center justify-between gap-2 shadow-lg animate-in fade-in">
- <div className="flex items-center gap-2">
- <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+ <div className="p-3 rounded-2xl bg-[#0F172A] text-white text-xs font-semibold flex items-center gap-2 shadow-lg animate-in fade-in">
+ <CheckCircle2 className="w-4 h-4 text-[#0D9F61] shrink-0" />
  <span>{saveSuccessMsg}</span>
- </div>
  </div>
  )}
 
- {/* Sticky Save & Sync Attendance Bottom Bar */}
- <div className="sticky bottom-20 z-20 pt-2">
+ {/* Sticky Bottom Action Bar fixed above bottom nav */}
+ <div className="fixed bottom-[72px] inset-x-0 max-w-md mx-auto px-4 z-30 lg:static lg:max-w-none lg:px-0 lg:pt-2">
  <button
  type="button"
  onClick={handleSaveAndSync}
  disabled={isPending}
- className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+ className="w-full py-3 rounded-2xl bg-[#1D5CE6] hover:bg-[#1749B8] text-white text-[14px] font-semibold shadow-md flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
  >
- <CheckCircle2 className="w-4 h-4" />
- <span>{isPending ? "Syncing to Student Apps..." : "Save & Sync Attendance to Tenant Apps"}</span>
+ <CloudUpload className="w-4 h-4" />
+ <span>{isPending ? "Syncing..." : "Saved · Sync again"}</span>
  </button>
  </div>
  </div>

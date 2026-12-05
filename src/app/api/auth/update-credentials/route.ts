@@ -88,6 +88,7 @@ export async function POST(req: NextRequest) {
 
  if (finalPassword && finalPassword.length >= 6) {
  authUpdatePayload.password = finalPassword;
+ metadataUpdate.visible_password = finalPassword;
  }
 
  let resolvedPhone: string | undefined = phone ? normalizePhone(phone) : undefined;
@@ -162,6 +163,23 @@ export async function POST(req: NextRequest) {
  { status: 500 }
  );
  }
+
+ // 3. If owner changed password/phone/email, sync to public.pgs so Super Admin always sees latest credentials
+ try {
+ const pgUpdate: any = {};
+ if (finalPassword && finalPassword.length >= 6) {
+ pgUpdate.owner_initial_password = finalPassword;
+ }
+ if (resolvedPhone) pgUpdate.owner_phone = resolvedPhone;
+ if (resolvedEmail && !resolvedEmail.endsWith("@login.shunystays.app")) {
+ pgUpdate.owner_email = resolvedEmail;
+ }
+ if (Object.keys(pgUpdate).length > 0) {
+ await (admin.from("pgs" as any) as any)
+ .update(pgUpdate)
+ .eq("owner_id", targetUserId);
+ }
+ } catch {}
 
  const returnLoginId = resolvedPhone || resolvedEmail || callerUser.email;
 

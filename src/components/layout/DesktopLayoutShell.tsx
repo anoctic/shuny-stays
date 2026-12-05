@@ -27,11 +27,11 @@ function DesktopLayoutShellInner({
       <main
         style={{ ["--sidebar-w" as any]: `${effectiveWidth}px` }}
         className={cn(
-          "flex-1 p-4 pb-32 lg:p-8 lg:pb-12 overflow-y-auto lg:pl-[var(--sidebar-w)]",
+          "flex-1 min-w-0 overflow-x-hidden px-4 pt-4 pb-24 lg:p-8 lg:pb-12 overflow-y-auto lg:pl-[var(--sidebar-w)]",
           isDragging ? "transition-none" : "transition-[padding] duration-200 ease-in-out"
         )}
       >
-        <div className="w-full max-w-[1600px] mx-auto space-y-6">
+        <div className="w-full max-w-5xl mx-auto space-y-5">
           {children}
         </div>
       </main>

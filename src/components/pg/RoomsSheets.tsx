@@ -459,14 +459,34 @@ export function WalkInSheet({
 export function AutoBuildingSheet({
  isOpen,
  onClose,
+ existingBuildings = [],
 }: {
  isOpen: boolean;
  onClose: () => void;
+ existingBuildings?: BuildingItem[];
 }) {
  const router = useRouter();
  const [isSubmitting, setIsSubmitting] = useState(false);
  const [error, setError] = useState<string | null>(null);
  if (!isOpen) return null;
+
+ // Smart next block name (e.g. Block A + Block B -> Block C)
+ const suggestedBlockName = (() => {
+ if (existingBuildings.length === 0) return "Block A";
+ let maxCharCode = 64; // before 'A'
+ existingBuildings.forEach((b) => {
+ const match = b.name.trim().match(/block\s+([a-z])$/i);
+ if (match && match[1]) {
+ const code = match[1].toUpperCase().charCodeAt(0);
+ if (code > maxCharCode) maxCharCode = code;
+ }
+ });
+ if (maxCharCode >= 65 && maxCharCode < 90) {
+ return `Block ${String.fromCharCode(maxCharCode + 1)}`;
+ }
+ const fallbackCode = 65 + (existingBuildings.length % 26);
+ return `Block ${String.fromCharCode(fallbackCode)}`;
+ })();
 
  const handleClose = () => {
  setError(null);
@@ -529,7 +549,7 @@ export function AutoBuildingSheet({
  name="name"
  type="text"
  required
- defaultValue="Block B"
+ defaultValue={suggestedBlockName}
  className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A]"
  />
  </div>
@@ -688,7 +708,14 @@ export function AddFloorSheet({
  name="name"
  type="text"
  required
- defaultValue={`${building.floors.length}th Floor`}
+ defaultValue={(() => {
+ let maxNum = building.floors.length;
+ building.floors.forEach((f) => {
+ const parsed = parseInt(f.name.replace(/\D/g, ""), 10);
+ if (!isNaN(parsed) && parsed > maxNum) maxNum = parsed;
+ });
+ return `Floor ${maxNum + 1}`;
+ })()}
  className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A]"
  />
  </div>
@@ -828,14 +855,23 @@ export function AddRoomSheet({
  </div>
 
  <form onSubmit={handleSubmit} className="space-y-2.5 text-xs">
- {mode === "single" ? (
+ {(() => {
+ const parsedFloorNum = parseInt(floor.name.replace(/\D/g, ""), 10);
+ const floorBase = !isNaN(parsedFloorNum) && parsedFloorNum > 0 ? parsedFloorNum : floorIdx + 1;
+ const existingNums = floor.rooms
+ .map((r) => parseInt(String(r.number).replace(/\D/g, ""), 10))
+ .filter((n) => !isNaN(n));
+ const nextRoomNo =
+ existingNums.length > 0 ? Math.max(...existingNums) + 1 : floorBase * 100 + 1;
+
+ return mode === "single" ? (
  <div>
  <label className="font-bold text-[#64748B] block mb-1">Room Number</label>
  <input
  name="roomNumber"
  type="text"
  required
- defaultValue={`${(floorIdx + 1) * 100 + floor.rooms.length + 1}`}
+ defaultValue={`${nextRoomNo}`}
  className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A]"
  />
  </div>
@@ -846,7 +882,7 @@ export function AddRoomSheet({
  <input
  name="startNo"
  type="number"
- defaultValue="102"
+ defaultValue={nextRoomNo}
  className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A]"
  />
  </div>
@@ -855,12 +891,13 @@ export function AddRoomSheet({
  <input
  name="endNo"
  type="number"
- defaultValue="105"
+ defaultValue={nextRoomNo + 3}
  className="w-full px-3 py-2 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] font-bold text-[#0F172A]"
  />
  </div>
  </div>
- )}
+ );
+ })()}
 
  <div className="grid grid-cols-2 gap-2">
  <div>

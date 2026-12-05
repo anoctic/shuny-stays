@@ -22,6 +22,9 @@ import {
  Calendar,
  ChevronDown,
  ChevronUp,
+ ChefHat,
+ HelpCircle,
+ BellRing,
 } from "lucide-react";
 import {
  MealPollSummary,
@@ -60,6 +63,7 @@ export function AdminMealPollCard({
   const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
   const [historySubTab, setHistorySubTab] = useState<"yes" | "no" | "not_answered">("yes");
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isScheduleOpen, setIsScheduleOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const summary = selectedMeal === "dinner" ? (dinnerSummary || initialLunchSummary) : initialLunchSummary;
@@ -173,273 +177,279 @@ export function AdminMealPollCard({
  : summary.notAnsweredList;
 
  return (
- <div className="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
- {/* MEAL SELECTOR TABS: LUNCH vs DINNER */}
- <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl w-full sm:w-auto">
+ <div className="space-y-4">
+ {/* 0. Sunrise PG Header Row: Mess + Poll closes + Live/History + Pause */}
+ <div className="flex items-center justify-between gap-2 flex-wrap">
+ <h1 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
+ Mess
+ </h1>
+ <div className="flex items-center gap-2">
+ <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-[#64748B] tabular-nums">
+ <Clock className="w-3.5 h-3.5 text-[#1D5CE6]" />
+ <span>Poll closes {formatDisplayTime(cutoffTime)}</span>
+ </span>
+ <button
+ type="button"
+ onClick={handleTogglePoll}
+ disabled={isUpdating}
+ className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
+ isPollActive
+ ? "bg-white border border-slate-200/80 text-[#0F172A] hover:bg-slate-50"
+ : "bg-[#0D9F61] text-white"
+ }`}
+ >
+ <Power className="w-3.5 h-3.5" />
+ <span>{isUpdating ? "..." : isPollActive ? "Pause" : "Resume"}</span>
+ </button>
+ </div>
+ </div>
+
+ {/* 1. Segmented Toggle: Lunch vs Dinner */}
+ <div className="grid grid-cols-2 gap-1 p-1 bg-[#F1F5F9] rounded-2xl">
  <button
  type="button"
  onClick={() => setSelectedMeal("lunch")}
- className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
+ className={`py-2 rounded-xl text-[13px] font-semibold transition cursor-pointer ${
  selectedMeal === "lunch"
- ? "bg-amber-500 text-white shadow-xs"
- : "text-slate-600 hover:text-slate-900"
+ ? "bg-white text-[#0F172A] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- <span>☀️ Lunch Headcount</span>
+ Lunch
  </button>
  <button
  type="button"
  onClick={() => setSelectedMeal("dinner")}
- className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
+ className={`py-2 rounded-xl text-[13px] font-semibold transition cursor-pointer ${
  selectedMeal === "dinner"
- ? "bg-indigo-600 text-white shadow-xs"
- : "text-slate-600 hover:text-slate-900"
+ ? "bg-white text-[#0F172A] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- <span>🌙 Dinner Headcount (4–7 PM)</span>
+ Dinner
  </button>
  </div>
 
- {/* TOP BAR: VIEW TOGGLE (TODAY'S POLL vs HISTORY) */}
- <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
- <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl">
+ {/* Secondary View Switcher: Today's Live vs History */}
+ <div className="flex items-center justify-between gap-2">
+ <div className="inline-flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl">
  <button
  type="button"
  onClick={() => setMainView("live")}
- className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 ${
+ className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
  mainView === "live"
- ? "bg-white text-slate-900 shadow-xs"
- : "text-slate-500 hover:text-slate-900"
+ ? "bg-white text-[#0F172A] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- <Utensils className="w-3.5 h-3.5 text-amber-500" />
- <span>Today&apos;s Live {isDinner ? "Dinner" : "Lunch"}</span>
+ Live Poll
  </button>
-
  <button
  type="button"
  onClick={() => setMainView("history")}
- className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 ${
+ className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
  mainView === "history"
- ? "bg-white text-slate-900 shadow-xs"
- : "text-slate-500 hover:text-slate-900"
+ ? "bg-white text-[#0F172A] shadow-xs"
+ : "text-[#64748B] hover:text-[#0F172A]"
  }`}
  >
- <History className="w-3.5 h-3.5 text-indigo-500" />
- <span>Poll History {history.length > 0 ? `(${history.length})` : ""}</span>
+ History {history.length > 0 ? `(${history.length})` : ""}
  </button>
  </div>
 
- {/* Status indicator on top right */}
  {mainView === "live" && (
  <span
- className={`px-2.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider shrink-0 border ${
+ className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
  !isPollActive
- ? "bg-slate-100 text-slate-600 border-slate-200"
- : scheduleStatus === "upcoming"
- ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+ ? "bg-slate-100 text-slate-600"
  : scheduleStatus === "open"
- ? "bg-emerald-50 text-emerald-700 border-emerald-200 animate-pulse"
- : "bg-slate-100 text-slate-700 border-slate-200"
+ ? "bg-[#ECFDF5] text-[#0D9F61]"
+ : scheduleStatus === "upcoming"
+ ? "bg-[#EEF4FF] text-[#1D5CE6]"
+ : "bg-slate-100 text-slate-600"
  }`}
  >
  {!isPollActive
  ? "Paused"
  : scheduleStatus === "upcoming"
- ? `Opens at ${formatDisplayTime(startTime)}`
+ ? `Opens ${formatDisplayTime(startTime)}`
  : scheduleStatus === "open"
- ? "🟢 Live Voting Active"
- : `Closed (${formatDisplayTime(cutoffTime)} passed)`}
+ ? "Live Voting"
+ : "Closed"}
  </span>
  )}
  </div>
 
  {toastMessage && (
- <div className="p-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold animate-in fade-in flex items-center gap-2">
- <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+ <div className="p-3 rounded-2xl bg-[#EEF4FF] border border-[#1D5CE6]/20 text-[#1D5CE6] text-xs font-semibold animate-in fade-in flex items-center gap-2">
+ <Sparkles className="w-4 h-4 shrink-0" />
  <span>{toastMessage}</span>
  </div>
  )}
 
  {/* ===================== VIEW 1: TODAY'S LIVE POLL ===================== */}
  {mainView === "live" ? (
- <div className="space-y-4">
- {/* HEADER ROW WITH SCHEDULE & PAUSE/RESUME */}
- <div className="flex items-center justify-between gap-3 flex-wrap">
- <div className="space-y-0.5">
- <h2 className="text-sm sm:text-base font-black text-slate-900">
- {isDinner ? "Raat Ka Khana (Dinner Headcount)" : "Dopahar Ka Khana (Lunch Headcount)"}
- </h2>
- <p className="text-[11px] text-slate-400 flex items-center gap-1.5 flex-wrap">
- <span className="flex items-center gap-1 font-semibold text-slate-600">
- <Clock className="w-3.5 h-3.5 text-indigo-500" />
- Auto-Schedule: <strong>{formatDisplayTime(startTime)} to {formatDisplayTime(cutoffTime)} IST</strong>
- </span>
- <span>•</span>
- <span className="text-amber-600 font-bold flex items-center gap-0.5">
- <Flame className="w-3 h-3" /> Zero Food Wastage
- </span>
- </p>
+ <div className="space-y-3">
+ {/* Hero KPI Card: Plates to Cook (YES) */}
+ <button
+ type="button"
+ onClick={() => setActiveTab("yes")}
+ className="w-full text-left bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-[#0D9F61]/40 transition cursor-pointer"
+ >
+ <div>
+ <div className="text-[12px] font-semibold text-[#64748B]">
+ Plates to Cook (YES)
  </div>
+ <div className="text-[28px] font-bold text-[#0D9F61] tabular-nums leading-tight mt-1">
+ {summary.totalYes}{" "}
+ <span className="text-[14px] font-medium text-[#64748B]">
+ of {summary.totalTenants} residents
+ </span>
+ </div>
+ </div>
+ <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#0D9F61] flex items-center justify-center shrink-0">
+ <ChefHat className="w-6 h-6" />
+ </div>
+ </button>
+
+ {/* 2-Column Secondary KPIs: Skipped (NO) & Not Answered */}
+ <div className="grid grid-cols-2 gap-3">
+ <button
+ type="button"
+ onClick={() => setActiveTab("no")}
+ className={`text-left bg-white border rounded-2xl p-4 transition cursor-pointer ${
+ activeTab === "no" ? "border-[#DC2626] ring-1 ring-[#DC2626]/20" : "border-slate-200/80"
+ }`}
+ >
+ <div className="flex items-center justify-between">
+ <span className="text-[12px] font-semibold text-[#64748B]">Skipped (NO)</span>
+ <XCircle className="w-4 h-4 text-[#DC2626]" />
+ </div>
+ <div className="text-[22px] font-bold text-[#0F172A] tabular-nums mt-1">
+ {summary.totalNo}
+ </div>
+ </button>
 
  <button
  type="button"
- onClick={handleTogglePoll}
- disabled={isUpdating}
- className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition active:scale-95 shadow-xs shrink-0 ${
- isPollActive
- ? "bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200"
- : "bg-emerald-600 text-white hover:bg-emerald-500 shadow-emerald-600/20"
+ onClick={() => setActiveTab("not_answered")}
+ className={`text-left bg-white border rounded-2xl p-4 transition cursor-pointer ${
+ activeTab === "not_answered" ? "border-[#D97706] ring-1 ring-[#D97706]/20" : "border-slate-200/80"
  }`}
  >
- <Power className="w-3.5 h-3.5" />
- <span>{isUpdating ? "Updating..." : isPollActive ? "Pause Today" : "Resume Poll"}</span>
+ <div className="flex items-center justify-between">
+ <span className="text-[12px] font-semibold text-[#64748B]">Not Answered</span>
+ <HelpCircle className="w-4 h-4 text-[#D97706]" />
+ </div>
+ <div className="text-[22px] font-bold text-[#0F172A] tabular-nums mt-1">
+ {summary.totalNotAnswered}
+ </div>
  </button>
  </div>
 
- {/* TIME CONFIGURATION CONTROLS (START TIME & CUT-OFF TIME) */}
- <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3 bg-slate-50 rounded-2xl border border-slate-100">
- {/* START TIME PRESETS */}
- <div className="space-y-1.5">
- <span className="text-[10.5px] font-extrabold text-slate-600 flex items-center gap-1">
- <Clock className="w-3 h-3 text-indigo-600" />
- <span>Auto-Start Time:</span>
+ {/* Unanswered Row: Pending names + Remind button */}
+ {summary.notAnsweredList.length > 0 && (
+ <div className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+ <div className="min-w-0">
+ <div className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+ Pending Response ({summary.notAnsweredList.length})
+ </div>
+ <div className="text-[13px] font-medium text-[#0F172A] truncate mt-0.5">
+ {summary.notAnsweredList.map((t) => t.fullName).join(", ")}
+ </div>
+ </div>
+ <button
+ type="button"
+ onClick={() => {
+ const names = summary.notAnsweredList.slice(0, 3).map((t) => t.fullName).join(", ");
+ showToast(`Poll reminder queued for ${summary.notAnsweredList.length} residents (${names}...)`);
+ const firstWithPhone = summary.notAnsweredList.find((t) => t.phone);
+ if (firstWithPhone?.phone) {
+ const cleanPhone = firstWithPhone.phone.replace(/\D/g, "");
+ const msg = encodeURIComponent(
+ `Hi! Please vote in today's ${isDinner ? "Dinner" : "Lunch"} Meal Poll on ShunyStays before ${formatDisplayTime(cutoffTime)} so we can cook the right number of plates.`
+ );
+ window.open(`https://wa.me/${cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone}?text=${msg}`, "_blank");
+ }
+ }}
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EEF4FF] hover:bg-blue-100 text-[#1D5CE6] text-xs font-semibold shrink-0 transition cursor-pointer"
+ >
+ <BellRing className="w-3.5 h-3.5" />
+ <span>Remind</span>
+ </button>
+ </div>
+ )}
+
+ {/* Expandable Auto-Start & Cut-off Time Accordion */}
+ <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden">
+ <button
+ type="button"
+ onClick={() => setIsScheduleOpen((prev) => !prev)}
+ className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition cursor-pointer"
+ >
+ <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0F172A]">
+ <Clock className="w-4 h-4 text-[#1D5CE6]" />
+ <span>Auto-Start &amp; Cut-off Time</span>
+ <span className="text-[12px] font-medium text-[#64748B] tabular-nums">
+ ({formatDisplayTime(startTime)} – {formatDisplayTime(cutoffTime)})
  </span>
- <div className="flex items-center gap-1 flex-wrap">
+ </div>
+ {isScheduleOpen ? (
+ <ChevronUp className="w-4 h-4 text-slate-400" />
+ ) : (
+ <ChevronDown className="w-4 h-4 text-slate-400" />
+ )}
+ </button>
+
+ {isScheduleOpen && (
+ <div className="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3">
+ <div className="space-y-1.5">
+ <span className="text-[11px] font-semibold text-[#64748B]">Auto-Start Time</span>
+ <div className="flex items-center gap-1.5 flex-wrap">
  {["06:00", "06:30", "07:00", "07:30", "08:00"].map((timeStr) => (
  <button
  key={timeStr}
  type="button"
  onClick={() => handleChangeStartTime(timeStr)}
  disabled={isUpdating || startTime === timeStr}
- className={`px-2 py-1 rounded-xl text-[10px] font-bold border transition active:scale-95 ${
+ className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer tabular-nums ${
  startTime === timeStr
- ? "bg-indigo-600 text-white border-transparent shadow-xs"
- : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+ ? "bg-[#1D5CE6] text-white"
+ : "bg-[#F1F5F9] text-slate-700 hover:bg-slate-200"
  }`}
  >
- {timeStr} AM {timeStr === "06:00" ? "(Def)" : ""}
+ {timeStr}
  </button>
  ))}
  </div>
  </div>
 
- {/* CUT-OFF TIME PRESETS */}
  <div className="space-y-1.5">
- <span className="text-[10.5px] font-extrabold text-slate-600 flex items-center gap-1">
- <Clock className="w-3 h-3 text-amber-600" />
- <span>Cut-off Deadline:</span>
- </span>
- <div className="flex items-center gap-1 flex-wrap">
+ <span className="text-[11px] font-semibold text-[#64748B]">Cut-off Deadline</span>
+ <div className="flex items-center gap-1.5 flex-wrap">
  {["09:30", "10:00", "10:30", "11:00"].map((timeStr) => (
  <button
  key={timeStr}
  type="button"
  onClick={() => handleChangeCutoff(timeStr)}
  disabled={isUpdating || cutoffTime === timeStr}
- className={`px-2 py-1 rounded-xl text-[10px] font-bold border transition active:scale-95 ${
+ className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer tabular-nums ${
  cutoffTime === timeStr
- ? "bg-amber-600 text-white border-transparent shadow-xs"
- : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+ ? "bg-[#D97706] text-white"
+ : "bg-[#F1F5F9] text-slate-700 hover:bg-slate-200"
  }`}
  >
- {timeStr} AM {timeStr === "10:00" ? "(Def)" : ""}
+ {timeStr}
  </button>
  ))}
  </div>
  </div>
  </div>
-
- {/* KPI METRIC CARDS */}
- <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
- {/* YES: Total Food to prepare */}
- <div
- onClick={() => setActiveTab("yes")}
- className={`p-3 rounded-2xl border cursor-pointer transition active:scale-98 ${
- activeTab === "yes"
- ? "bg-emerald-50 border-emerald-300 ring-2 ring-emerald-500/20"
- : "bg-slate-50 border-slate-200/80 hover:border-slate-300"
- }`}
- >
- <div className="flex items-center justify-between">
- <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
- YES (Confirmed)
- </span>
- <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
- </div>
- <div className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums mt-1">
- {summary.totalYes}
- </div>
- <div className="text-[10px] text-emerald-700 font-bold mt-0.5">
- 🍽️ Plates to Prepare
- </div>
- </div>
-
- {/* NO: Opted Out */}
- <div
- onClick={() => setActiveTab("no")}
- className={`p-3 rounded-2xl border cursor-pointer transition active:scale-98 ${
- activeTab === "no"
- ? "bg-rose-50 border-rose-300 ring-2 ring-rose-500/20"
- : "bg-slate-50 border-slate-200/80 hover:border-slate-300"
- }`}
- >
- <div className="flex items-center justify-between">
- <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">
- NO (Opted Out)
- </span>
- <XCircle className="w-3.5 h-3.5 text-rose-600" />
- </div>
- <div className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums mt-1">
- {summary.totalNo}
- </div>
- <div className="text-[10px] text-rose-700 font-bold mt-0.5">
- ❌ Skip Lunch
- </div>
- </div>
-
- {/* NOT ANSWERED: Auto-considered NO */}
- <div
- onClick={() => setActiveTab("not_answered")}
- className={`p-3 rounded-2xl border cursor-pointer transition active:scale-98 ${
- activeTab === "not_answered"
- ? "bg-amber-50 border-amber-300 ring-2 ring-amber-500/20"
- : "bg-slate-50 border-slate-200/80 hover:border-slate-300"
- }`}
- >
- <div className="flex items-center justify-between">
- <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">
- Not Answered
- </span>
- <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
- </div>
- <div className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums mt-1">
- {summary.totalNotAnswered}
- </div>
- <div className="text-[10px] text-amber-700 font-bold mt-0.5">
- ⚠️ Counted as NO
- </div>
- </div>
-
- {/* TOTAL RESIDENTS */}
- <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
- <div className="flex items-center justify-between">
- <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
- Total Residents
- </span>
- <Users className="w-3.5 h-3.5 text-slate-400" />
- </div>
- <div className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums mt-1">
- {summary.totalTenants}
- </div>
- <div className="text-[10px] text-slate-500 font-bold mt-0.5">
- Active in PG
- </div>
- </div>
+ )}
  </div>
 
  {/* 3 HEADCOUNT SECTIONS / TABS */}
- <div className="space-y-3">
+ <div className="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-3">
  <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200/80">
  <button
  type="button"
