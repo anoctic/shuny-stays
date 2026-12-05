@@ -14,7 +14,6 @@ import { getPlatformBillingSettings } from "@/lib/data/billing-settings";
 import { RealtimeSyncSubscriber } from "@/components/common/RealtimeSyncSubscriber";
 import { ContactSupportFooter } from "@/components/settings/ContactSupportFooter";
 import { SubscriptionStatusGuard } from "@/components/dashboard/SubscriptionStatusGuard";
-import { BrandColorSync } from "@/components/theme/UiThemeProvider";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
@@ -71,7 +70,7 @@ export default async function DashboardLayout({
     try {
       const admin = createAdminClient();
       const { data: dbPg } = await (admin.from("pgs" as any) as any)
-        .select("id, name, status, plan_expires_at, plan_price, plan_benefits, primary_color")
+        .select("id, name, status, plan_expires_at, plan_price, plan_benefits")
         .eq("id", session.pg_id)
         .maybeSingle();
       return dbPg;
@@ -115,7 +114,6 @@ export default async function DashboardLayout({
 
  return (
  <div className="flex-1 flex flex-col min-h-screen">
- <BrandColorSync color={dbPg?.primary_color} />
  <RealtimeSyncSubscriber
  tables={[
  "buildings",

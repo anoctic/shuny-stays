@@ -20,8 +20,6 @@ import {
 } from "lucide-react";
 import { BuildingItem, FloorItem, RoomItem, BedItem } from "@/lib/data/rooms";
 import { BedProfileSheet } from "./BedProfileSheet";
-import { useUiTheme } from "@/components/theme/UiThemeProvider";
-import { AeroKpi } from "@/components/ui/aeroglass";
 import {
  WalkInSheet,
  AutoBuildingSheet,
@@ -57,15 +55,12 @@ export function RoomsExplorer({
  customTemplate,
 }: RoomsExplorerProps) {
  const router = useRouter();
- const { uiTheme } = useUiTheme();
- const isAeroGlass = uiTheme === "aeroglass";
  useRealtimeSync(["buildings", "floors", "rooms", "beds", "tenants", "rent_payments", "security_deposits", "gate_passes", "complaints", "pgs"]);
 
  const isOwner = userRole === "owner" || userRole === "super_admin";
  const [selectedBuildingId, setSelectedBuildingId] = useState<string>("all");
  const [selectedFloorByBuilding, setSelectedFloorByBuilding] = useState<Record<string, number>>({});
  const [deletingId, setDeletingId] = useState<string | null>(null);
- const [isEditLayout, setIsEditLayout] = useState(false);
 
  // Active Bottom Sheet Targets
  const [activeProfileBed, setActiveProfileBed] = useState<{
@@ -280,60 +275,24 @@ export function RoomsExplorer({
  {/* Left: Property Explorer & Room Grid */}
  <div className={activeProfileBed ? "space-y-3.5 lg:col-span-8" : "space-y-3.5 lg:col-span-12"}>
  {/* 1. Multi-Column Responsive KPI Strip (2 cols mobile, 4 cols desktop) */}
- {isAeroGlass ? (
- <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
- <AeroKpi
- label="Live Occupancy"
- value={`${occupiedBeds}/${totalBeds}`}
- hint={`${totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0}% occupied`}
- icon={Layers}
- tone="default"
- active={activeDirectoryFilter === "none"}
- onClick={() => setActiveDirectoryFilter("none")}
- />
- <AeroKpi
- label="Vacant Beds"
- value={vacantBeds}
- hint={activeDirectoryFilter === "vacant" ? "Showing vacant list" : "View vacant →"}
- icon={BedDouble}
- tone="success"
- active={activeDirectoryFilter === "vacant"}
- onClick={() =>
- setActiveDirectoryFilter((prev) => (prev === "vacant" ? "none" : "vacant"))
- }
- />
- <AeroKpi
- label="Rent Collected"
- value={`₹${collectedRent.toLocaleString("en-IN")}`}
- hint="This month live"
- tone="primary"
- />
- <AeroKpi
- label="Expected Pipeline"
- value={`₹${expectedRent.toLocaleString("en-IN")}`}
- hint={`Pending ₹${(expectedRent - collectedRent).toLocaleString("en-IN")}`}
- tone="default"
- />
- </div>
- ) : (
- <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3.5">
  <button
  type="button"
  onClick={() => setActiveDirectoryFilter("none")}
- className={`text-left bg-white border rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition cursor-pointer ${
+ className={`text-left bg-white border rounded-2xl p-3.5 shadow-sm transition cursor-pointer ${
  activeDirectoryFilter === "none"
- ? "border-slate-300/80"
- : "border-slate-200/60 hover:border-slate-300/80"
+ ? "border-slate-300 ring-1 ring-slate-200"
+ : "border-slate-200/90 hover:border-slate-300"
  }`}
  >
- <div className="text-xs font-medium text-slate-500">
+ <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
  Live Occupancy
  </div>
- <div className="text-xl font-semibold text-slate-800 tabular-nums mt-1.5">
- {occupiedBeds}/{totalBeds} <span className="text-xs font-normal text-slate-400">beds</span>
+ <div className="text-sm md:text-base font-extrabold text-slate-900 tabular-nums mt-0.5">
+ {occupiedBeds}/{totalBeds} Beds
  </div>
- <div className="text-xs text-slate-400 mt-1">
- {totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0}% occupied
+ <div className="text-[10px] font-bold text-slate-500 mt-0.5">
+ {totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0}% Occupied
  </div>
  </button>
 
@@ -342,49 +301,48 @@ export function RoomsExplorer({
  onClick={() =>
  setActiveDirectoryFilter((prev) => (prev === "vacant" ? "none" : "vacant"))
  }
- className={`text-left bg-white border rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition cursor-pointer ${
+ className={`text-left bg-white border rounded-2xl p-3.5 shadow-sm transition cursor-pointer ${
  activeDirectoryFilter === "vacant"
- ? "border-emerald-400 ring-2 ring-emerald-500/15 bg-emerald-50/30"
- : "border-slate-200/60 hover:border-emerald-300/80"
+ ? "border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/40"
+ : "border-slate-200/90 hover:border-emerald-300"
  }`}
  >
- <div className="text-xs font-medium text-slate-500 flex items-center justify-between">
+ <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
  <span>Vacant Beds</span>
- <BedDouble className="w-4 h-4 text-emerald-600/80" />
+ <BedDouble className="w-3.5 h-3.5 text-emerald-600" />
  </div>
- <div className="text-xl font-semibold text-emerald-700 tabular-nums mt-1.5">
- {vacantBeds} <span className="text-xs font-normal text-emerald-600/80">available</span>
+ <div className="text-sm md:text-base font-extrabold text-emerald-600 tabular-nums mt-0.5">
+ {vacantBeds} Beds Vacant
  </div>
- <div className="text-xs font-medium text-emerald-600/90 mt-1">
- {activeDirectoryFilter === "vacant" ? "Showing vacant list" : "View vacant →"}
+ <div className="text-[10px] font-bold text-emerald-600 mt-0.5">
+ {activeDirectoryFilter === "vacant" ? "Showing Vacant List ✓" : "Tap to view vacant list →"}
  </div>
  </button>
 
- <div className="bg-white border border-slate-200/60 rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
- <div className="text-xs font-medium text-slate-500">
+ <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm hover:border-indigo-300 transition">
+ <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
  Rent Collected
  </div>
- <div className="text-xl font-semibold text-indigo-600 tabular-nums mt-1.5">
+ <div className="text-sm md:text-base font-extrabold text-indigo-600 tabular-nums mt-0.5">
  ₹{collectedRent.toLocaleString("en-IN")}
  </div>
- <div className="text-xs text-slate-400 mt-1">
- This month live
+ <div className="text-[10px] font-bold text-indigo-500 mt-0.5">
+ This Month Live
  </div>
  </div>
 
- <div className="bg-white border border-slate-200/60 rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
- <div className="text-xs font-medium text-slate-500">
+ <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm hover:border-slate-300 transition">
+ <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
  Expected Pipeline
  </div>
- <div className="text-xl font-semibold text-slate-800 tabular-nums mt-1.5">
+ <div className="text-sm md:text-base font-extrabold text-slate-800 tabular-nums mt-0.5">
  ₹{expectedRent.toLocaleString("en-IN")}
  </div>
- <div className="text-xs text-slate-400 mt-1 tabular-nums">
- Pending ₹{(expectedRent - collectedRent).toLocaleString("en-IN")}
+ <div className="text-[10px] text-slate-400 mt-0.5">
+ Pending: ₹{(expectedRent - collectedRent).toLocaleString("en-IN")}
  </div>
  </div>
  </div>
- )}
 
  {/* Monthly Cycle Expiry Watch Bar (<= 3 Days, <= 7 Days, Expired, All) */}
  {tenantCycleList.length > 0 && (
@@ -756,18 +714,40 @@ export function RoomsExplorer({
  );
  })()}
 
- {/* Unified Property Block Bar (Filter Pills + Owner Actions) */}
- <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
- <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+ {/* Quick Action Strip (Bldg Builder & CSV) - Owner Only */}
+ {isOwner && (
+ <div className="flex items-center justify-between gap-2 px-0.5">
+ <span className="text-[11px] font-extrabold text-slate-700">Property Blocks</span>
+ <div className="flex items-center gap-1.5">
+ <button
+ onClick={() => setIsAutoBuildingOpen(true)}
+ className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[10.5px] font-extrabold flex items-center gap-1 shadow-xs active:scale-95 transition"
+ >
+ <Plus className="w-3.5 h-3.5" />
+ <span>+ Add Block</span>
+ </button>
+ <button
+ onClick={() => setIsCsvImportOpen(true)}
+ className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[10.5px] font-extrabold flex items-center gap-1 transition"
+ >
+ <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+ <span>Bulk Setup (80+)</span>
+ </button>
+ </div>
+ </div>
+ )}
+
+ {/* 2. Horizontal Building Filter Pills */}
+ <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
  <button
  onClick={() => setSelectedBuildingId("all")}
- className={`px-3.5 py-2 rounded-xl text-xs font-medium shrink-0 border transition cursor-pointer ${
+ className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 border transition ${
  selectedBuildingId === "all"
- ? "bg-indigo-600 text-white border-transparent shadow-2xs"
- : "bg-white text-slate-600 border-slate-200/70 hover:border-slate-300"
+ ? "bg-indigo-600 text-white border-transparent shadow-xs"
+ : "bg-white text-slate-800 border-slate-200"
  }`}
  >
- All Blocks ({initialBuildings.length})
+ All ({initialBuildings.length})
  </button>
 
  {initialBuildings.map((b) => {
@@ -776,47 +756,16 @@ export function RoomsExplorer({
  <button
  key={b.id}
  onClick={() => setSelectedBuildingId(b.id)}
- className={`px-3.5 py-2 rounded-xl text-xs font-medium shrink-0 flex items-center gap-1.5 border transition cursor-pointer ${
+ className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 flex items-center gap-1 border transition ${
  selected
- ? "bg-indigo-600 text-white border-transparent shadow-2xs"
- : "bg-white text-slate-600 border-slate-200/70 hover:border-slate-300"
+ ? "bg-indigo-600 text-white border-transparent shadow-xs"
+ : "bg-white text-slate-800 border-slate-200"
  }`}
  >
  <span>{b.name}</span>
  </button>
  );
  })}
- </div>
-
- {isOwner && (
- <div className="flex flex-wrap items-center gap-2 shrink-0">
- <button
- type="button"
- onClick={() => setIsEditLayout((prev) => !prev)}
- className={`px-3 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
- isEditLayout
- ? "bg-indigo-50 text-indigo-700 border-indigo-200"
- : "bg-white text-slate-600 border-slate-200/70 hover:bg-slate-50"
- }`}
- >
- {isEditLayout ? "Done Editing" : "Edit Layout"}
- </button>
- <button
- onClick={() => setIsAutoBuildingOpen(true)}
- className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-2xs active:scale-95 transition cursor-pointer"
- >
- <Plus className="w-3.5 h-3.5" />
- <span>Add Block</span>
- </button>
- <button
- onClick={() => setIsCsvImportOpen(true)}
- className="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/70 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
- >
- <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
- <span>Bulk Setup</span>
- </button>
- </div>
- )}
  </div>
 
  {/* 3. Buildings -> Floors -> Rooms -> Beds (Hidden when viewing dedicated Vacant/Expiry list) */}
@@ -863,34 +812,36 @@ export function RoomsExplorer({
  return (
  <section
  key={building.id}
- className="bg-white border border-slate-200/60 rounded-2xl shadow-[0_2px_10px_rgba(15,23,42,0.03)] overflow-hidden"
+ className="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden"
  >
- {/* Clean Light Building Header */}
- <div className="px-5 py-3.5 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between gap-3">
- <div className="flex items-center gap-2.5 min-w-0">
- <h3 className="text-sm font-semibold text-slate-800 truncate">{building.name}</h3>
- <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200/70 text-[11px] font-medium text-slate-500 capitalize shrink-0">
+ {/* Building Header */}
+ <div className="p-3 bg-slate-900 text-white flex items-center justify-between gap-2">
+ <div className="min-w-0">
+ <div className="flex items-center gap-1.5">
+ <h3 className="text-xs font-extrabold truncate">{building.name}</h3>
+ <span className="px-1.5 py-0.5 rounded bg-white/15 text-[9px] font-extrabold uppercase">
  {building.type}
  </span>
- <span className="text-xs text-slate-400 hidden sm:inline">
- · {building.floors.length} floors
- </span>
+ </div>
+ <p className="text-[10px] text-slate-300 truncate mt-0.5">
+ Shuny Stays Managed • {building.floors.length} Floors
+ </p>
  </div>
 
- {isOwner && isEditLayout && (
+ {isOwner && (
  <div className="flex items-center gap-1.5 shrink-0">
  <button
  onClick={() => setAddFloorBuilding(building)}
- className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-medium flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+ className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-extrabold flex items-center gap-1 active:scale-95 transition"
  >
- <Layers className="w-3.5 h-3.5 text-indigo-600" />
- <span>Add Floor</span>
+ <Layers className="w-3 h-3" />
+ <span>+ Add Floor</span>
  </button>
  <button
  type="button"
  disabled={deletingId === building.id}
  onClick={() => handleDeleteBuilding(building.id, building.name)}
- className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+ className="p-1.5 rounded-xl bg-white/10 hover:bg-rose-600 text-rose-300 hover:text-white transition"
  title="Delete Building Block"
  >
  <Trash2 className="w-3.5 h-3.5" />
@@ -899,9 +850,8 @@ export function RoomsExplorer({
  )}
  </div>
 
- {/* Unified Floor Tabs + Active Floor Actions */}
- <div className="px-5 py-3 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
- <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+ {/* Floor Tabs */}
+ <div className="px-3 py-2 border-b border-slate-100 bg-slate-50 flex items-center gap-1.5 overflow-x-auto">
  {building.floors.map((fl, idx) => (
  <button
  key={fl.id}
@@ -911,19 +861,26 @@ export function RoomsExplorer({
  [building.id]: idx,
  })
  }
- className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition cursor-pointer ${
+ className={`px-2.5 py-1 rounded-xl text-[10.5px] font-extrabold shrink-0 transition ${
  floorIdx === idx
- ? "bg-indigo-50 text-indigo-700"
- : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+ ? "bg-indigo-600 text-white shadow-xs"
+ : "bg-white text-slate-700 border border-slate-200"
  }`}
  >
- {fl.name} <span className="text-slate-400 ml-0.5">({fl.rooms.length})</span>
+ {fl.name} ({fl.rooms.length})
  </button>
  ))}
  </div>
 
- {activeFloor && isOwner && isEditLayout && (
- <div className="flex items-center gap-1.5 shrink-0">
+ {/* Active Floor Rooms & Beds */}
+ {activeFloor ? (
+ <div className="p-3.5 space-y-3">
+ <div className="flex items-center justify-between pb-1 border-b border-slate-100">
+ <span className="text-xs font-extrabold text-slate-800">
+ {activeFloor.name} Rooms
+ </span>
+ {isOwner && (
+ <div className="flex items-center gap-1.5">
  <button
  onClick={() =>
  setAddRoomTarget({
@@ -931,16 +888,16 @@ export function RoomsExplorer({
  floorIdx,
  })
  }
- className="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium flex items-center gap-1 transition active:scale-95 cursor-pointer"
+ className="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold flex items-center gap-1 hover:bg-indigo-100 transition active:scale-95"
  >
- <Plus className="w-3.5 h-3.5" />
+ <Plus className="w-3 h-3" />
  <span>Add Room</span>
  </button>
  <button
  type="button"
  disabled={deletingId === activeFloor.id}
  onClick={() => handleDeleteFloor(activeFloor.id, activeFloor.name)}
- className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+ className="p-1 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition"
  title="Delete Floor"
  >
  <Trash2 className="w-3.5 h-3.5" />
@@ -949,32 +906,28 @@ export function RoomsExplorer({
  )}
  </div>
 
- {/* Active Floor Rooms & Beds */}
- {activeFloor ? (
- <div className="p-4 sm:p-5">
- {/* Spacious Multi-Column Grid (1 col mobile, 2 col md, 3 col xl) */}
- <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+ {/* Desktop Multi-Column Grid (1 col mobile, 2 col md, 3 col lg, 4 col xl) */}
+ <div className="space-y-3 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-3.5">
  {activeFloor.rooms.map((room) => (
  <div
  key={room.id}
- className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/60 space-y-3.5 flex flex-col justify-between hover:border-slate-300/80 transition"
+ className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2.5 flex flex-col justify-between hover:border-slate-300 transition"
  >
- <div className="flex items-start justify-between gap-2">
- <div>
- <div className="flex items-center gap-2">
- <span className="text-sm font-semibold text-slate-800 whitespace-nowrap">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center gap-1.5">
+ <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">
  Room {room.number}
  </span>
- <span className="text-xs text-slate-400 whitespace-nowrap">
- · {room.beds.length}-Seater
+ <span className="text-[10px] font-bold text-slate-400">
+ {room.beds.length}-Seater
  </span>
  </div>
- <div className="text-xs font-medium text-indigo-600/90 tabular-nums mt-0.5">
+ <div className="flex items-center gap-1.5">
+ <span className="text-[11px] font-extrabold text-indigo-600 tabular-nums">
  ₹{room.rent.toLocaleString("en-IN")}/mo
- </div>
- </div>
- {isOwner && isEditLayout && (
- <div className="flex items-center gap-1 shrink-0">
+ </span>
+ {isOwner && (
+ <div className="flex items-center gap-1">
  <button
  onClick={() =>
  setAddBedTarget({
@@ -983,7 +936,7 @@ export function RoomsExplorer({
  roomId: room.id,
  })
  }
- className="px-2 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-slate-200/80 transition active:scale-95 whitespace-nowrap cursor-pointer"
+ className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9.5px] font-extrabold border border-emerald-200 transition active:scale-95"
  >
  + Bed
  </button>
@@ -991,17 +944,18 @@ export function RoomsExplorer({
  type="button"
  disabled={deletingId === room.id}
  onClick={() => handleDeleteRoom(room.id, room.number)}
- className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+ className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
  title="Delete Room"
  >
- <Trash2 className="w-3.5 h-3.5" />
+ <Trash2 className="w-3 h-3" />
  </button>
  </div>
  )}
  </div>
+ </div>
 
- {/* Soft Color-Coded Bed Grid */}
- <div className="grid grid-cols-2 gap-2.5">
+ {/* Clean Color-Coded Bed Grid Pills */}
+ <div className="grid grid-cols-2 gap-1.5">
  {room.beds.map((bed, bIdx) => {
  if (bed.occupied && bed.tenant) {
  const activePass = getActivePassForTenant(bed.tenant.id);
@@ -1018,27 +972,27 @@ export function RoomsExplorer({
  bedIdx: bIdx,
  })
  }
- className="p-3 rounded-xl bg-white hover:bg-rose-50/40 border border-rose-200/70 text-left transition flex items-center justify-between gap-1.5 active:scale-[0.98] cursor-pointer shadow-2xs"
+ className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100/70 border border-rose-200 text-left transition flex items-center justify-between gap-1 active:scale-95"
  >
  <div className="min-w-0">
- <div className="flex items-center gap-1.5">
- <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0" />
- <span className="text-xs font-medium text-slate-500">
+ <div className="flex items-center gap-1">
+ <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+ <span className="text-[9.5px] font-extrabold text-rose-700">
  {bed.label}
  </span>
  {activePass && (
  <span
- className={`px-1.5 py-0.5 rounded text-[9px] font-medium ${
+ className={`px-1 rounded text-[8px] font-extrabold ${
  activePass.status === "approved"
- ? "bg-emerald-50 text-emerald-700"
- : "bg-amber-50 text-amber-700"
+ ? "bg-emerald-100 text-emerald-700"
+ : "bg-amber-100 text-amber-700"
  }`}
  >
  {activePass.passType === "day_pass" ? "DAY" : "NIGHT"}
  </span>
  )}
  </div>
- <div className="flex items-center gap-1.5 mt-1">
+ <div className="flex items-center gap-1.5 mt-0.5">
  {bed.tenant.profilePhotoUrl && (
  <img
  src={bed.tenant.profilePhotoUrl}
@@ -1046,36 +1000,36 @@ export function RoomsExplorer({
  className="w-4 h-4 rounded-full object-cover border border-rose-200 shrink-0"
  />
  )}
- <div className="text-[13px] font-semibold text-slate-800 truncate">
+ <div className="text-[11px] font-extrabold text-slate-900 truncate">
  {bed.tenant.name}
  </div>
  </div>
  <div className="flex flex-wrap gap-1 mt-1">
  {!bed.tenant.rentPaid && (
- <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-medium">
+ <span className="px-1 py-0.2 rounded bg-rose-100 text-rose-700 text-[8px] font-extrabold">
  Rent Due
  </span>
  )}
  {bed.tenant.depositStatus === "pending" && (
- <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-medium">
+ <span className="px-1 py-0.2 rounded bg-amber-100 text-amber-800 text-[8px] font-extrabold">
  Dep Due
  </span>
  )}
  {bed.tenant.kycStatus === "Under Review" && (
- <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 text-[10px] font-medium">
+ <span className="px-1 py-0.2 rounded bg-sky-100 text-sky-800 text-[8px] font-extrabold">
  KYC Review
  </span>
  )}
  </div>
  </div>
- <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+ <ChevronRight className="w-3.5 h-3.5 text-rose-400 shrink-0" />
  </button>
  );
  } else {
  return (
  <div
  key={bed.id}
- className="group/bed relative p-3 rounded-xl bg-white hover:bg-emerald-50/40 border border-emerald-200/70 text-left transition flex items-center justify-between gap-1 shadow-2xs"
+ className="p-2 rounded-xl bg-emerald-50/50 hover:bg-emerald-50 border border-dashed border-emerald-300 text-left transition flex items-center justify-between gap-1"
  >
  <button
  type="button"
@@ -1090,30 +1044,50 @@ export function RoomsExplorer({
  });
  }
  }}
- className="min-w-0 flex-1 text-left cursor-pointer"
+ className="min-w-0 flex-1 text-left"
  >
- <div className="flex items-center gap-1.5">
- <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
- <span className="text-xs font-medium text-slate-500">
+ <div className="flex items-center gap-1">
+ <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+ <span className="text-[9.5px] font-extrabold text-emerald-700">
  {bed.label}
  </span>
  </div>
- <div className="text-[13px] font-medium text-emerald-700 mt-1 truncate">
- {isOwner ? "+ Assign" : "Vacant"}
+ <div className="text-[11px] font-bold text-emerald-700 mt-0.5 truncate">
+ {isOwner ? "+ Walk-In" : "Vacant"}
  </div>
  </button>
 
- {isOwner && isEditLayout && (
+ <div className="flex items-center gap-0.5">
+ {isOwner && (
+ <>
+ <button
+ type="button"
+ onClick={() =>
+ setActiveWalkInBed({
+ building,
+ floor: activeFloor,
+ floorIdx,
+ room,
+ bedIdx: bIdx,
+ })
+ }
+ className="p-1 rounded text-emerald-600 hover:bg-emerald-100 transition"
+ title="Add Walk-In Tenant"
+ >
+ <UserPlus className="w-3.5 h-3.5" />
+ </button>
  <button
  type="button"
  disabled={deletingId === bed.id}
  onClick={() => handleDeleteBed(bed.id, bed.label)}
- className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
+ className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
  title="Delete Bed"
  >
  <Trash2 className="w-3.5 h-3.5" />
  </button>
+ </>
  )}
+ </div>
  </div>
  );
  }

@@ -31,7 +31,6 @@ import {
 import { GatePassItem, PlatformBroadcast, QuickGateLog } from "@/types/schema.types";
 import { QuickGateScannerModal } from "@/components/quick-gate/QuickGateScannerModal";
 import { LiveRotatingResidentGateQr } from "@/components/quick-gate/LiveRotatingResidentGateQr";
-import { useUiTheme } from "@/components/theme/UiThemeProvider";
 import { ActiveBroadcastBanner } from "@/components/broadcasts/ActiveBroadcastBanner";
 import { RequestPassModal } from "@/components/passes/RequestPassModal";
 import { RentReceiptModal } from "@/components/tenant/RentReceiptModal";
@@ -164,8 +163,6 @@ export function TenantHomeExplorer({
 }: TenantHomeExplorerProps) {
   const [isQuickGateScannerOpen, setIsQuickGateScannerOpen] = useState(false);
  const router = useRouter();
- const { uiTheme } = useUiTheme();
- const isAeroGlass = uiTheme === "aeroglass";
  const [liveAttendance, setLiveAttendance] = useState(attendance);
 
  useEffect(() => {
@@ -366,14 +363,12 @@ export function TenantHomeExplorer({
  const brandColor = pg.primary_color || "#4F46E5";
 
  // Attendance badge styling
- const attBadge = !liveAttendance.isTodayMarked
- ? { label: "Roll Call Pending", cls: "bg-slate-100 text-slate-600 border-slate-200" }
- : {
- present: { label: "Present", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
- absent: { label: "Absent", cls: "bg-rose-50 text-rose-700 border-rose-200" },
- day_pass: { label: "Day Pass", cls: "bg-amber-50 text-amber-700 border-amber-200" },
- night_pass: { label: "Night Pass", cls: "bg-indigo-50 text-indigo-700 border-indigo-200" },
- }[liveAttendance.todayStatus] || { label: "Present", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+ const attBadge = {
+ present: { label: "Present ✅", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+ absent: { label: "Absent ❌", cls: "bg-rose-50 text-rose-700 border-rose-200" },
+ day_pass: { label: "On Day Pass 🟡", cls: "bg-amber-50 text-amber-700 border-amber-200" },
+ night_pass: { label: "On Night Pass 🟢", cls: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+ }[liveAttendance.todayStatus] || { label: "Present ✅", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
 
  return (
  <div
@@ -390,10 +385,45 @@ export function TenantHomeExplorer({
  {/* Urgent / Emergency Broadcast Banner */}
  <ActiveBroadcastBanner broadcasts={broadcasts} userRole="tenant" />
 
- {/* 2-Column Balanced Desktop Workspace (1 col mobile, 5/7 split desktop >= 1024px) */}
- <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
- {/* COLUMN 1: Identity, KYC, Attendance & Wi-Fi */}
- <div className="space-y-4 lg:col-span-5">
+ {/* 3-Column Desktop Bento Workspace (1 col mobile, 3 cols desktop >= 1024px) */}
+ <div className="space-y-3.5 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:items-start">
+ {/* COLUMN 1: Identity, KYC, Attendance & Security */}
+ <div className="space-y-3.5">
+ {/* 1. White-Labeled Top Bar: PG Logo + Name */}
+ <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+ <div className="flex items-center gap-3">
+ {pg.logo_url ? (
+ <img
+ src={pg.logo_url}
+ alt={pg.name}
+ className="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0"
+ />
+ ) : (
+ <div
+ className="w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-sm shrink-0 shadow-xs"
+ style={{ backgroundColor: brandColor }}
+ >
+ {pg.name.slice(0, 2).toUpperCase()}
+ </div>
+ )}
+ <div>
+ <h1 className="text-sm font-extrabold text-slate-900">{pg.name}</h1>
+ <p className="text-[10px] text-slate-400">
+ {pg.city} • Resident Accommodation Desk
+ </p>
+ </div>
+ </div>
+ <span
+ className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border"
+ style={{
+ backgroundColor: `${brandColor}15`,
+ color: brandColor,
+ borderColor: `${brandColor}30`,
+ }}
+ >
+ Resident PWA
+ </span>
+ </div>
 
  {/* Profile Photo Reminder Banner (only if resident has not uploaded photo yet) */}
  {!profilePhotoUrl && (
@@ -492,107 +522,6 @@ export function TenantHomeExplorer({
  )}
 
  {/* 2. White-Labeled Digital Resident ID Card */}
- {isAeroGlass ? (
- <div className="rounded-[20px] border border-[rgba(226,232,240,0.75)] bg-white overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
- <div
- className="flex items-center justify-between px-4 py-2.5 text-white"
- style={{ backgroundColor: brandColor }}
- >
- <span className="text-[11px] font-bold uppercase tracking-wider">Resident ID</span>
- <span className="text-xs font-medium opacity-90 truncate">{pg.name}</span>
- </div>
- <div className="p-4 space-y-3">
- <div className="flex items-center justify-between gap-3">
- <div className="flex items-center gap-3 min-w-0">
- <button
- type="button"
- onClick={() => setIsPhotoModalOpen(true)}
- title={profilePhotoUrl ? "Update Profile Photo" : "Upload Profile Photo"}
- className="w-11 h-11 rounded-[16px] bg-[var(--brand-soft)] text-[var(--brand-deep)] border border-[rgba(var(--brand-rgb),0.2)] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer font-bold text-sm"
- >
- {profilePhotoUrl ? (
- <img src={profilePhotoUrl} alt={session.full_name} className="w-full h-full object-cover" />
- ) : (
- <Camera className="w-5 h-5" />
- )}
- </button>
- <div className="min-w-0">
- <div className="text-base font-bold text-[#0F172A] truncate">{session.full_name}</div>
- <div className="text-xs text-[#64748B] truncate">
- {buildingName} · {roomNumber}
- </div>
- <div className="text-[11px] text-[#64748B] mt-0.5">
- Month Cycle Ends: <strong className="text-[#0F172A]">{cycleStatus.formattedEndDate}</strong>
- </div>
- </div>
- </div>
- <button
- type="button"
- onClick={() => setIsIdQrModalOpen(true)}
- title="Tap to enlarge & scan dynamic Resident ID QR"
- className="shrink-0 hover:ring-2 hover:ring-[var(--brand-primary)]/40 active:scale-95 transition cursor-pointer rounded-[14px]"
- >
- {quickGateEnabled ? (
- <LiveRotatingResidentGateQr tenantId={activeTenantId} variant="card" />
- ) : (
- <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[14px] bg-white p-1.5 flex flex-col items-center justify-center text-[#0F172A] border border-[rgba(226,232,240,0.85)]">
- <img
- src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
- verifyIdUrl
- )}&color=0F172A`}
- alt="Resident ID QR"
- className="w-full h-full object-contain rounded-lg"
- />
- <span className="text-[7px] font-black text-[var(--brand-primary)] leading-none mt-0.5">
- TAP TO ZOOM
- </span>
- </div>
- )}
- </button>
- </div>
- <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-[rgba(226,232,240,0.75)] text-[11px]">
- <div>
- <span className="text-[#64748B] block text-[9.5px] uppercase font-semibold">Building</span>
- <strong className="truncate block text-[#0F172A]">{buildingName}</strong>
- </div>
- <div>
- <span className="text-[#64748B] block text-[9.5px] uppercase font-semibold">Room / Bed</span>
- <strong className="truncate block text-[#0F172A]">{roomNumber}</strong>
- </div>
- <div>
- <span className="text-[#64748B] block text-[9.5px] uppercase font-semibold">KYC Status</span>
- <strong
- className={`block ${
- kycStatus === "Verified"
- ? "text-[#059669]"
- : kycStatus === "Under Review"
- ? "text-[#0284C7]"
- : kycStatus === "Rejected"
- ? "text-[#E11D48]"
- : "text-[#B45309]"
- }`}
- >
- {kycStatus}
- </strong>
- </div>
- <div>
- <span className="text-[#64748B] block text-[9.5px] uppercase font-semibold">Month Ends</span>
- <strong
- className={`block ${
- cycleStatus.bucket === "expired"
- ? "text-[#E11D48]"
- : cycleStatus.bucket === "3days"
- ? "text-[#B45309]"
- : "text-[#059669]"
- }`}
- >
- {cycleStatus.badgeText}
- </strong>
- </div>
- </div>
- </div>
- </div>
- ) : (
  <div
  className="p-4 rounded-2xl text-white shadow-sm space-y-3 relative overflow-hidden"
  style={{
@@ -693,7 +622,6 @@ export function TenantHomeExplorer({
  </div>
  </div>
  </div>
- )}
 
  {/* 2.5 QUICK GATE REGISTER (SHORT IN/OUT) STATUS & APP SCANNER */}
  {quickGateEnabled && (
@@ -764,10 +692,11 @@ export function TenantHomeExplorer({
  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
  Today&apos;s Live Attendance
  </div>
- <div className="text-[11px] text-slate-500 mt-0.5">
+ <div className="text-[10px] text-slate-500 mt-0.5">
  {liveAttendance.isTodayMarked
- ? `Updated ${formatDeterministicIstTime(liveAttendance.markedAt)} · ${liveAttendance.markedBy}`
- : "Awaiting today's roll call"}
+ ? `Updated ${formatDeterministicIstTime(liveAttendance.markedAt)}`
+ : "Roll Call Pending Today"}{" "}
+ • {liveAttendance.markedBy}
  </div>
  </div>
  <span className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${attBadge.cls}`}>
@@ -785,7 +714,7 @@ export function TenantHomeExplorer({
  {liveAttendance.percentage ?? 100}%
  {(liveAttendance.markedDaysCount ?? 0) > 0
  ? ` (${(liveAttendance.presentCount ?? 0) + (liveAttendance.passCount ?? 0)}/${liveAttendance.markedDaysCount} Marked)`
- : ` (${liveAttendance.totalDaysSinceJoin ?? liveAttendance.history.length} ${(liveAttendance.totalDaysSinceJoin ?? liveAttendance.history.length) === 1 ? "Day" : "Days"})`}
+ : ` (${liveAttendance.totalDaysSinceJoin ?? liveAttendance.history.length} Days)`}
  </span>
  <span className="flex items-center gap-0.5 shrink-0 ml-2">
  {showHistory ? "Hide ▲" : "View History ▼"}
@@ -933,15 +862,24 @@ export function TenantHomeExplorer({
  )}
  </div>
  ) : (
- <div className="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 font-medium">
- Floor Wi-Fi details have not been added yet.
+ <div className="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-[10.5px] text-slate-500 font-medium">
+ Owner ne abhi is floor ka Wi-Fi configure nahi kiya hai.
  </div>
  )}
  </div>
+
+ {/* Resident Account & Login Security on Desktop (Column 1 bottom) */}
+ <div className="hidden lg:block pt-1">
+ <AccountSecurityCard
+ role="tenant"
+ currentPhone={session.phone}
+ currentEmail={session.email}
+ />
+ </div>
  </div>
 
- {/* COLUMN 2: Monthly Rent, Deposit, Meals & Support */}
- <div className="space-y-4 lg:col-span-7">
+ {/* COLUMN 2: Monthly Rent, Auto-Invoices & Security Deposit */}
+ <div className="space-y-3.5">
  {/* 4. Security Deposit Held Card */}
  {(() => {
  const expectedDep = depositDetails?.expectedAmount ?? depositAmount;
@@ -1011,9 +949,7 @@ export function TenantHomeExplorer({
  <span>
  {paidDep > 0
  ? `Date: ${depositDetails?.collectedAt ? new Date(depositDetails.collectedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "Recorded"}`
- : hasPendingBalance
- ? "Pending Collection"
- : "Settled"}
+ : "Pending Collection"}
  </span>
  </div>
 
@@ -1186,7 +1122,10 @@ export function TenantHomeExplorer({
  )}
  </div>
  </div>
+ </div>
 
+ {/* COLUMN 3: Lunch Poll, Outing Passes & Quick Support */}
+ <div className="space-y-3.5">
  {/* Desktop-only Meal Poll Card (>= lg) */}
  {(mealPollStatus?.poll || dinnerPollStatus?.poll) && (
  <div className="hidden lg:block">
@@ -1356,6 +1295,15 @@ export function TenantHomeExplorer({
  >
  Complaints →
  </Link>
+ </div>
+
+ {/* Mobile-only Resident Account & Login Security (bottom of page on mobile) */}
+ <div className="lg:hidden pt-1">
+ <AccountSecurityCard
+ role="tenant"
+ currentPhone={session.phone}
+ currentEmail={session.email}
+ />
  </div>
  </div>
  </div>

@@ -426,38 +426,3 @@ export async function updateOwnerWifiAndTemplatesAction(payload: {
  return { error: err?.message || "Failed to save Wi-Fi & message templates." };
  }
 }
-
-export async function updateOwnerBrandColorAction(pgId: string, primaryColor: string) {
- const session = await getCurrentUserSession();
- if (session.role !== "owner" && session.role !== "super_admin") {
- return { error: "Only PG Owner or Super Admin can update brand theme color." };
- }
-
- const targetPgId = session.role === "super_admin" && pgId ? pgId : session.pg_id;
- if (!targetPgId) {
- return { error: "PG ID missing in active session." };
- }
-
- const hex = /^#[0-9a-f]{6}$/i.test((primaryColor || "").trim())
- ? primaryColor.trim().toUpperCase()
- : "#4F46E5";
-
- try {
- const admin = createAdminClient();
- const { error } = await (admin.from("pgs" as any) as any)
- .update({ primary_color: hex, updated_at: new Date().toISOString() })
- .eq("id", targetPgId);
- if (error) {
- return { error: error.message };
- }
-
- revalidatePath("/dashboard/settings");
- revalidatePath("/dashboard");
- revalidatePath("/dashboard/rooms");
- revalidatePath("/tenant");
- revalidatePath("/tenant/passes");
- return { success: true, primary_color: hex };
- } catch (err: any) {
- return { error: err?.message || "Failed to update brand color." };
- }
-}

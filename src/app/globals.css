@@ -3,46 +3,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  color-scheme: light;
-  /* White-Label Dynamic Brand Variables */
-  --brand-primary: #4F46E5;
-  --brand-deep: #4338CA;
-  --brand-soft: #EEF2FF;
-  --brand-rgb: 79, 70, 229;
-
-  --bg-app: #F6F7FB;
+  --bg-app: #F8FAFC;
   --bg-card: #FFFFFF;
-  --bg-subtle: #F1F4F9;
-  --text-main: #1E293B;
+  --bg-subtle: #F1F5F9;
+  --text-main: #0F172A;
   --text-muted: #64748B;
-  --border-color: rgba(226, 232, 240, 0.75);
-  --accent: var(--brand-primary);
-  --accent-soft: var(--brand-soft);
-  --accent-text: var(--brand-deep);
-  --success: #059669;
-  --success-soft: rgba(16, 185, 129, 0.15);
-  --warning: #B45309;
-  --warning-soft: rgba(245, 158, 11, 0.2);
-  --destructive: #E11D48;
-  --destructive-soft: rgba(244, 63, 94, 0.15);
-  --card-radius: 20px;
-  --pill-radius: 14px;
-  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.03);
+  --border-color: #E2E8F0;
+  --accent: #4F46E5;
+  --accent-soft: #EEF2FF;
+  --accent-text: #4338CA;
+  --card-radius: 16px;
+  --pill-radius: 12px;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
   --nav-bg: rgba(255, 255, 255, 0.96);
 
-  --background: #F6F7FB;
-  --foreground: #1E293B;
+  --background: #F8FAFC;
+  --foreground: #0F172A;
 
   --font-plus-jakarta: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 @theme inline {
@@ -332,112 +311,4 @@ button, a, [role="button"], input, select, textarea {
 
 .safe-pt {
   padding-top: max(1rem, env(safe-area-inset-top, 16px));
-}
-
-/* =========================================================================
-   "AeroGlass SaaS" Global Theme Overrides (Active only when data-ui-theme="aeroglass")
-   - Preserves Classic UI 100% untouched when data-ui-theme="classic"
-   - Applies Light SaaS #F6F7FB canvas, 20px hairline cards, 14px pills,
-     white-label --brand-primary CSS variables & Apple Liquid Glass nav polish
-   ========================================================================= */
-
-[data-ui-theme="aeroglass"] body {
-  background-color: #F8FAFC;
-  color: #1E293B;
-}
-
-[data-ui-theme="aeroglass"] .aeroglass-shell-frame {
-  background-color: #F6F7FB !important;
-}
-
-@media (max-width: 1023px) {
-  [data-ui-theme="aeroglass"] .aeroglass-shell-frame {
-    max-width: 440px;
-  }
-}
-
-[data-ui-theme="aeroglass"] .bg-white.rounded-2xl,
-[data-ui-theme="aeroglass"] .bg-white.rounded-xl {
-  border-radius: 20px;
-  border-color: rgba(226, 232, 240, 0.75);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-}
-
-[data-ui-theme="aeroglass"] .bg-slate-50 {
-  background-color: #F1F4F9;
-}
-
-[data-ui-theme="aeroglass"] .bg-slate-900.text-white {
-  background-color: var(--brand-soft);
-  color: var(--brand-deep);
-  border-bottom: 1px solid rgba(var(--brand-rgb), 0.16);
-}
-
-[data-ui-theme="aeroglass"] .bg-slate-900.text-white .text-slate-300,
-[data-ui-theme="aeroglass"] .bg-slate-900.text-white .text-slate-400 {
-  color: var(--brand-primary);
-}
-
-[data-ui-theme="aeroglass"] button.rounded-xl,
-[data-ui-theme="aeroglass"] a.rounded-xl {
-  border-radius: 14px;
-}
-
-[data-ui-theme="aeroglass"] .bg-indigo-600 {
-  background-color: var(--brand-primary);
-}
-
-[data-ui-theme="aeroglass"] .hover\:bg-indigo-500:hover,
-[data-ui-theme="aeroglass"] .hover\:bg-indigo-700:hover {
-  background-color: var(--brand-deep);
-}
-
-[data-ui-theme="aeroglass"] .text-indigo-600 {
-  color: var(--brand-primary);
-}
-
-[data-ui-theme="aeroglass"] .text-indigo-700 {
-  color: var(--brand-deep);
-}
-
-[data-ui-theme="aeroglass"] .bg-indigo-50 {
-  background-color: var(--brand-soft);
-}
-
-[data-ui-theme="aeroglass"] .border-indigo-200 {
-  border-color: rgba(var(--brand-rgb), 0.28);
-}
-
-[data-ui-theme="aeroglass"] nav[aria-label="Mobile Bottom Navigation"] a[aria-current="page"] {
-  background-color: rgba(var(--brand-rgb), 0.12);
-  color: var(--brand-deep);
-}
-
-[data-ui-theme="aeroglass"] nav[aria-label="Mobile Bottom Navigation"] a[aria-current="page"] svg {
-  color: var(--brand-primary);
-}
-
-[data-ui-theme="aeroglass"] header {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-color: rgba(226, 232, 240, 0.75);
-}
-
-[data-ui-theme="aeroglass"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
-[data-ui-theme="aeroglass"] select,
-[data-ui-theme="aeroglass"] textarea {
-  border-radius: 14px;
-}
-
-[data-ui-theme="aeroglass"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
-[data-ui-theme="aeroglass"] select:focus,
-[data-ui-theme="aeroglass"] textarea:focus {
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 2px rgba(var(--brand-rgb), 0.15);
-}
-
-[data-ui-theme="aeroglass"] div[class*="fixed inset-0"] > div[class*="rounded-t-"] {
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
 }

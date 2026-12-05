@@ -3,33 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUserSession } from "@/lib/auth/session";
 import {
- GlobalUiTheme,
  PlatformBillingSettings,
- updateGlobalUiTheme,
  updatePlatformBillingSettings,
  submitPgRenewalRequest,
  reviewSubscriptionRequest,
  updatePgPlanDetails,
 } from "@/lib/data/billing-settings";
-
-export async function updateGlobalUiThemeAction(theme: GlobalUiTheme) {
- const session = await getCurrentUserSession();
- if (session.role !== "super_admin" && !session.is_super_admin) {
- return { error: "Unauthorized: Super Admin access required." };
- }
-
- try {
- const saved = await updateGlobalUiTheme(theme);
- revalidatePath("/", "layout");
- revalidatePath("/super-admin");
- revalidatePath("/super-admin/settings");
- revalidatePath("/dashboard");
- revalidatePath("/tenant");
- return { success: true, ui_theme: saved };
- } catch (err: any) {
- return { error: err?.message || "Failed to update global UI theme." };
- }
-}
 
 /**
  * Super Admin Action: Save or update platform UPI & bank account settings

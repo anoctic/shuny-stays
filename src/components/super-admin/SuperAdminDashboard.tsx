@@ -40,7 +40,6 @@ import {
  DEFAULT_PLATFORM_BILLING_SETTINGS,
 } from "@/lib/data/billing-settings";
 import { PlatformBillingCard } from "@/components/super-admin/PlatformBillingCard";
-import { GlobalThemeSwitcherCard } from "@/components/super-admin/GlobalThemeSwitcherCard";
 import { EditPgPlanModal } from "@/components/super-admin/EditPgPlanModal";
 import { PgDetailsModal } from "@/components/super-admin/PgDetailsModal";
 import { PlanManagementModal } from "@/components/super-admin/PlanManagementModal";
@@ -367,8 +366,8 @@ export function SuperAdminDashboard({
  </div>
  )}
 
- {/* Sub-Tab Navigation Bar (Mobile/Tablet only; Desktop uses Sidebar) */}
- <div className="lg:hidden grid grid-cols-5 gap-1 p-1 bg-slate-100 rounded-2xl text-[11px] font-extrabold text-slate-600 border border-slate-200/80">
+ {/* Sub-Tab Navigation Bar */}
+ <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 rounded-2xl text-[11px] font-extrabold text-slate-600 border border-slate-200/80">
  <button
  type="button"
  onClick={() => handleTabChange("overview")}
@@ -506,14 +505,14 @@ export function SuperAdminDashboard({
  View All PGs →
  </button>
  </div>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+ <div className="space-y-1.5 max-h-[220px] overflow-y-auto phone-scroll">
  {[...pgsList]
  .map((p) => ({
  pg: p,
  exp: computePgExpiryCountdown(p.plan_expires_at || p.subscription_valid_until, p.created_at),
  }))
  .sort((a, b) => a.exp.daysLeft - b.exp.daysLeft)
- .slice(0, 6)
+ .slice(0, 8)
  .map(({ pg: p, exp }) => (
  <div
  key={p.id}
@@ -563,20 +562,18 @@ export function SuperAdminDashboard({
  </div>
  </div>
 
- {/* Onboard New PG Action */}
- <div className="flex justify-end pt-1">
+ {/* + Onboard New PG Button */}
  <OnboardPgModal
  triggerButton={
  <button
  type="button"
- className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-2xs transition active:scale-[0.99] cursor-pointer"
+ className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]"
  >
- <Sparkles className="w-4 h-4 text-amber-200" />
- <span>Onboard White-Label PG</span>
+ <Sparkles className="w-4 h-4 text-amber-300" />
+ <span>+ Onboard White-Label PG & Custom Branding</span>
  </button>
  }
  />
- </div>
  </div>
  )}
 
@@ -1299,9 +1296,6 @@ export function SuperAdminDashboard({
  {/* TAB 5: SETTINGS & ACCOUNT SECURITY */}
  {activeTab === "settings" && (
  <div className="space-y-4 animate-in fade-in">
- <GlobalThemeSwitcherCard
- initialTheme={billingSettings?.ui_theme || "classic"}
- />
  <AccountSecurityCard
  role="super_admin"
  currentEmail="superadmin@apnapg.com"

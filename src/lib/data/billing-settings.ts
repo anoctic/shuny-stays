@@ -1,8 +1,6 @@
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type GlobalUiTheme = "classic" | "aeroglass";
-
 export interface PlatformBillingSettings {
  id: string;
  upi_id: string;
@@ -14,7 +12,6 @@ export interface PlatformBillingSettings {
  plan_price: number;
  plan_duration_days: number;
  plan_benefits: string[];
- ui_theme?: GlobalUiTheme;
  updated_at?: string;
 }
 
@@ -52,7 +49,6 @@ export const DEFAULT_PLATFORM_BILLING_SETTINGS: PlatformBillingSettings = {
  "2-Step Cash & UPI Ledger Settlement",
  "Instant Real-Time Multi-Building Management",
  ],
- ui_theme: "classic",
 };
 
 /**
@@ -82,7 +78,6 @@ export const getPlatformBillingSettings = cache(async (): Promise<PlatformBillin
  : typeof data.plan_benefits === "string"
  ? JSON.parse(data.plan_benefits || "[]")
  : DEFAULT_PLATFORM_BILLING_SETTINGS.plan_benefits,
- ui_theme: data.ui_theme === "aeroglass" ? "aeroglass" : "classic",
  updated_at: data.updated_at,
  };
  }
@@ -92,26 +87,6 @@ export const getPlatformBillingSettings = cache(async (): Promise<PlatformBillin
 
  return { ...DEFAULT_PLATFORM_BILLING_SETTINGS };
 });
-
-export async function updateGlobalUiTheme(uiTheme: GlobalUiTheme): Promise<GlobalUiTheme> {
- const safeTheme: GlobalUiTheme = uiTheme === "aeroglass" ? "aeroglass" : "classic";
- const admin = createAdminClient();
- const { error } = await (admin.from("platform_billing_settings" as any) as any).upsert(
- {
- id: "default",
- ui_theme: safeTheme,
- updated_at: new Date().toISOString(),
- },
- { onConflict: "id" }
- );
-
- if (error) {
- console.error("updateGlobalUiTheme error:", error);
- throw new Error(`Failed to update UI theme: ${error.message}`);
- }
-
- return safeTheme;
-}
 
 /**
  * Update platform billing & UPI details in Supabase (Super Admin only)
