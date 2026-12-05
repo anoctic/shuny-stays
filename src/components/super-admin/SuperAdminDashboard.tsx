@@ -27,7 +27,9 @@ import {
  Trash2,
  Edit2,
  AlertCircle,
+ LogOut,
 } from "lucide-react";
+import { signOutAction } from "@/app/actions/auth";
 import { PgDetailItem } from "@/lib/data/pgs";
 import { PlatformBroadcast, UserRole } from "@/types/schema.types";
 import {
@@ -1319,6 +1321,16 @@ export function SuperAdminDashboard({
  currentEmail="superadmin@apnapg.com"
  currentPhone="9999900001"
  />
+
+ <form action={signOutAction}>
+ <button
+ type="submit"
+ className="w-full py-3 rounded-2xl bg-[#FEF2F2] hover:bg-red-100 border border-red-200/70 text-[#DC2626] text-[13.5px] font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+ >
+ <LogOut className="w-4 h-4" />
+ <span>Sign Out</span>
+ </button>
+ </form>
  </div>
  )}
 

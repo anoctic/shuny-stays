@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, PhoneCall, KeyRound } from "lucide-react";
+import { PhoneCall, KeyRound } from "lucide-react";
 import { ShunyStaysEmblem } from "@/components/common/ShunyStaysLogo";
 import { UserRole, Building, PlatformBroadcast } from "@/types/schema.types";
 import { BuildingSwitcher } from "./BuildingSwitcher";
 import { NotificationCenter } from "./NotificationCenter";
-import { signOutAction } from "@/app/actions/auth";
 
 interface MobileTopHeaderProps {
  fullName: string;
@@ -144,15 +143,6 @@ export function MobileTopHeader({
  <PhoneCall className="w-4 h-4" />
  </a>
  )}
-
- <button
- type="button"
- onClick={() => signOutAction()}
- title="Sign Out"
- className="p-1.5 text-slate-400 hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-xl transition-colors cursor-pointer"
- >
- <LogOut className="w-4 h-4" />
- </button>
  </div>
  </div>
  </header>
