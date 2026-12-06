@@ -52,6 +52,8 @@ interface OpsAndStaffExplorerProps {
     todayLogs: QuickGateLog[];
   };
   broadcasts?: PlatformBroadcast[];
+  dinnerPlatesCount?: number;
+  lunchPlatesCount?: number;
 }
 
 export function OpsAndStaffExplorer({
@@ -66,6 +68,8 @@ export function OpsAndStaffExplorer({
   pgName,
   quickGate,
   broadcasts = [],
+  dinnerPlatesCount = 0,
+  lunchPlatesCount = 0,
 }: OpsAndStaffExplorerProps) {
  const router = useRouter();
  const isOwner = userRole === "owner";
@@ -471,11 +475,16 @@ export function OpsAndStaffExplorer({
  <div className="space-y-3.5">
  {/* Daily Mess Menu & Dinner Poll Headcount */}
  <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs space-y-2.5">
- <div className="flex items-center justify-between">
- <h3 className="text-xs font-extrabold text-[#0F172A]">Daily Mess Menu & Dinner Poll</h3>
- <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold border border-emerald-500/30">
- {messMenu.baseYes + 3} Plates Tonight
+ <div className="flex items-center justify-between gap-2 flex-wrap">
+ <h3 className="text-xs font-extrabold text-[#0F172A]">Daily Mess Menu &amp; Poll Headcount</h3>
+ <div className="flex items-center gap-1.5">
+ <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-[#4F46E5] text-[10px] font-extrabold border border-indigo-500/25 tabular-nums">
+ {lunchPlatesCount} Lunch
  </span>
+ <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#059669] text-[10px] font-extrabold border border-emerald-500/30 tabular-nums">
+ {dinnerPlatesCount} Plates Tonight
+ </span>
+ </div>
  </div>
 
  <div className="space-y-1.5 text-[11px]">

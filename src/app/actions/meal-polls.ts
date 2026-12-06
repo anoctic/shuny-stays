@@ -260,12 +260,13 @@ export async function sendMealPollInAppReminderAction(
     const admin = createAdminClient();
     const label = mealType === "dinner" ? "Dinner" : "Lunch";
     const { error } = await (admin.from("platform_broadcasts" as any) as any).insert({
+      id: crypto.randomUUID(),
       title: `🍽️ ${label} Meal Poll Reminder`,
       message: `Please vote YES or NO for today's ${label} before ${cutoffTime} IST so the kitchen prepares the right number of plates.`,
       priority: "warning",
       target_roles: ["tenant"],
       is_active: true,
-      starts_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
     });
 
     if (error) {

@@ -8,6 +8,7 @@ import {
 import { getPassesForManagement } from "@/lib/data/gate-passes";
 import { getAllBroadcasts } from "@/lib/data/broadcasts";
 import { getPgQuickGateRegister } from "@/lib/data/quick-gate";
+import { getMealPollSummary } from "@/lib/data/meal-polls";
 import { OpsAndStaffExplorer } from "@/components/ops/OpsAndStaffExplorer";
 
 export const runtime = "edge";
@@ -16,7 +17,7 @@ export const revalidate = 0;
 
 export default async function StaffPage() {
  const session = await getCurrentUserSession();
- const [staffList, complaints, auditLogs, messMenu, passes, broadcasts, quickGate] = await Promise.all([
+ const [staffList, complaints, auditLogs, messMenu, passes, broadcasts, quickGate, dinnerSummary, lunchSummary] = await Promise.all([
    getStaffList(session.pg_id || undefined),
    getComplaints(),
    getAuditLogs(),
@@ -24,6 +25,8 @@ export default async function StaffPage() {
    getPassesForManagement({ pgId: session.pg_id || undefined }),
    getAllBroadcasts(),
    session.pg_id ? getPgQuickGateRegister(session.pg_id) : Promise.resolve({ config: null, activeOut: [], todayLogs: [] }),
+   session.pg_id ? getMealPollSummary(session.pg_id, "dinner") : Promise.resolve({ totalYes: 0 } as any),
+   session.pg_id ? getMealPollSummary(session.pg_id, "lunch") : Promise.resolve({ totalYes: 0 } as any),
  ]);
 
  return (
@@ -39,6 +42,8 @@ export default async function StaffPage() {
       pgName={session.pg_name || undefined}
       quickGate={quickGate}
       broadcasts={broadcasts}
+      dinnerPlatesCount={dinnerSummary?.totalYes ?? 0}
+      lunchPlatesCount={lunchSummary?.totalYes ?? 0}
     />
  );
 }
