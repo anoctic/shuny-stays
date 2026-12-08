@@ -255,12 +255,16 @@ export async function sendMealPollInAppReminderAction(
   if (session.role !== "owner" && session.role !== "admin" && session.role !== "super_admin") {
     return { error: "Unauthorized" };
   }
+  if (session.role !== "super_admin" && !session.pg_id) {
+    return { error: "PG context not found" };
+  }
 
   try {
     const admin = createAdminClient();
     const label = mealType === "dinner" ? "Dinner" : "Lunch";
     const { error } = await (admin.from("platform_broadcasts" as any) as any).insert({
       id: crypto.randomUUID(),
+      pg_id: session.pg_id || null,
       title: `🍽️ ${label} Meal Poll Reminder`,
       message: `Please vote YES or NO for today's ${label} before ${cutoffTime} IST so the kitchen prepares the right number of plates.`,
       priority: "warning",

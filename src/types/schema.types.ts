@@ -274,6 +274,7 @@ export type BroadcastPriority = 'info' | 'warning' | 'urgent' | 'emergency' | 'n
 
 export interface PlatformBroadcast {
  id: string;
+ pg_id?: string | null;
  title: string;
  message: string;
  priority: BroadcastPriority;

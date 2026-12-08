@@ -8,7 +8,12 @@ import { createBroadcast, toggleBroadcast, deleteBroadcast } from "@/lib/data/br
 import { requestGatePass, approveGatePass, rejectGatePass, recordGatePassReturn } from "@/lib/data/gate-passes";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-async function verifyBroadcastManagementPermission(): Promise<{ authorized: boolean; error?: string }> {
+async function verifyBroadcastManagementPermission(): Promise<{
+ authorized: boolean;
+ isSuperAdmin?: boolean;
+ pgId?: string | null;
+ error?: string;
+}> {
  const session = await getCurrentUserSession();
  const cookieStore = await cookies();
  const demoRole = cookieStore.get("pg_demo_role")?.value;
@@ -23,7 +28,7 @@ async function verifyBroadcastManagementPermission(): Promise<{ authorized: bool
  session.email?.includes("superadmin");
 
  if (isSuperAdmin || session.role === "owner" || session.role === "admin" || demoRole === "owner" || demoRole === "admin") {
- return { authorized: true };
+ return { authorized: true, isSuperAdmin, pgId: session.pg_id || null };
  }
 
  return { authorized: false, error: "Unauthorized. Management access required." };
@@ -36,6 +41,9 @@ export async function createBroadcastAction(formData: FormData) {
  const auth = await verifyBroadcastManagementPermission();
  if (!auth.authorized) {
  return { error: auth.error };
+ }
+ if (!auth.isSuperAdmin && !auth.pgId) {
+ return { error: "Property context missing. Cannot create PG broadcast." };
  }
 
  const title = formData.get("title") as string;
@@ -59,6 +67,7 @@ export async function createBroadcastAction(formData: FormData) {
  }
 
  await createBroadcast({
+ pg_id: auth.isSuperAdmin ? null : auth.pgId,
  title,
  message,
  priority,
@@ -67,6 +76,7 @@ export async function createBroadcastAction(formData: FormData) {
 
  revalidatePath("/super-admin");
  revalidatePath("/dashboard");
+ revalidatePath("/dashboard/settings");
  revalidatePath("/tenant");
  return { success: true };
 }
@@ -80,9 +90,10 @@ export async function toggleBroadcastAction(id: string) {
  return { error: auth.error };
  }
 
- await toggleBroadcast(id);
+ await toggleBroadcast(id, auth.isSuperAdmin ? null : auth.pgId);
  revalidatePath("/super-admin");
  revalidatePath("/dashboard");
+ revalidatePath("/dashboard/settings");
  revalidatePath("/tenant");
  return { success: true };
 }
@@ -96,9 +107,10 @@ export async function deleteBroadcastAction(id: string) {
  return { error: auth.error };
  }
 
- await deleteBroadcast(id);
+ await deleteBroadcast(id, auth.isSuperAdmin ? null : auth.pgId);
  revalidatePath("/super-admin");
  revalidatePath("/dashboard");
+ revalidatePath("/dashboard/settings");
  revalidatePath("/tenant");
  return { success: true };
 }
