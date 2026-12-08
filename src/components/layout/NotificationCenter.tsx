@@ -93,7 +93,8 @@ export function NotificationCenter({
  onClick={() => setIsOpen((prev) => !prev)}
  aria-label="Open notifications"
  title="Notices & Broadcasts"
- className="relative z-[75] p-2 rounded-xl text-slate-600 hover:text-[#0F172A] hover:bg-[#F1F5F9] transition active:scale-95 flex items-center justify-center cursor-pointer"
+ style={{ zIndex: 80 }}
+ className="relative p-2 rounded-xl text-slate-600 hover:text-[#0F172A] hover:bg-[#F1F5F9] transition active:scale-95 flex items-center justify-center cursor-pointer"
  >
  <Bell className="w-4 h-4" />
  {unreadCount > 0 && (
@@ -106,13 +107,14 @@ export function NotificationCenter({
  {/* Sleek Dark-Slate Popover Drawer */}
  {isOpen && (
  <>
- {/* Full Screen Backdrop to dim background and capture outside tap */}
+ {/* Full Screen Backdrop below top header so bell toggle remains clickable */}
  <div
- className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-xs animate-in fade-in"
+ style={{ zIndex: 70 }}
+ className="fixed inset-x-0 top-14 bottom-0 bg-black/40 backdrop-blur-xs animate-in fade-in"
  onClick={() => setIsOpen(false)}
  />
 
- <div className="fixed top-14 right-3 sm:right-6 w-[calc(100vw-24px)] max-w-sm sm:max-w-md bg-white border border-slate-200 rounded-2xl p-4 shadow-2xl z-[110] animate-in fade-in zoom-in-95 origin-top-right text-slate-900">
+ <div style={{ zIndex: 110 }} className="fixed top-14 right-3 sm:right-6 w-[calc(100vw-24px)] max-w-sm sm:max-w-md bg-white border border-slate-200 rounded-2xl p-4 shadow-2xl animate-in fade-in zoom-in-95 origin-top-right text-slate-900">
  {/* Header */}
  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
  <div className="flex items-center gap-2">

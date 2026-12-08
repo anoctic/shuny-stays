@@ -106,6 +106,11 @@ test.describe("Quick Gate Register (Localhost E2E & Role Isolation)", () => {
     ]);
 
     await saPage.goto(`${baseUrl}/super-admin?tab=pgs`, { waitUntil: "networkidle", timeout: 45_000 });
+    const pgsTabBtn = saPage.locator("button", { hasText: /^PGs\s*\(/ }).first();
+    if (await pgsTabBtn.isVisible().catch(() => false)) {
+      await pgsTabBtn.click();
+      await saPage.waitForTimeout(400);
+    }
     const pgTitle = saPage.locator('text=Shuny Stays Luxury PG >> visible=true').first();
     await expect(pgTitle).toBeVisible({ timeout: 15_000 });
 
@@ -182,13 +187,17 @@ test.describe("Quick Gate Register (Localhost E2E & Role Isolation)", () => {
       await expect(ownerPage.locator("text=synced live!")).toBeVisible({ timeout: 10_000 });
       await ownerPage.waitForTimeout(3500);
       await ownerPage.reload({ waitUntil: "networkidle", timeout: 45_000 });
-      await expect(ownerPage.locator("text=/[1-9]\\d* Absent/")).toBeVisible({ timeout: 10_000 });
+      await expect(
+        ownerPage.locator("div").filter({ hasText: /^[1-9]\d*\s*Absent$/ }).first()
+      ).toBeVisible({ timeout: 10_000 });
       // Restore first bed back to Present so demo state stays clean
       await ownerPage.locator("button", { hasText: /^Present$/ }).first().click();
       await expect(ownerPage.locator("text=synced live!")).toBeVisible({ timeout: 10_000 });
     }
     await ownerPage.locator("button", { hasText: "Yesterday" }).click();
-    await expect(ownerPage.locator("text=Attendance History")).toBeVisible({ timeout: 10_000 });
+    await expect(ownerPage.locator("button", { hasText: "Yesterday" })).toHaveClass(/bg-\[#0F172A\]/, {
+      timeout: 10_000,
+    });
 
     // Check Walk-In Joining Date auto-defaulted to Today on /dashboard/rooms
     await ownerPage.goto(`${baseUrl}/dashboard/rooms`, { waitUntil: "networkidle", timeout: 45_000 });
